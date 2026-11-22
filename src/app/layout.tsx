@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Fraunces, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "@/lib/theme";
 import "./globals.css";
@@ -27,6 +27,14 @@ export const metadata: Metadata = {
   title: "Tennet Digital Services — Identity verification infrastructure",
   description:
     "Verify NIN and BVN records, manage a prepaid wallet, and issue compliant identity slips from one console.",
+};
+
+// Without this, this Next.js build does NOT emit a viewport meta tag, so phones render the page at desktop width
+// (zoomed out and tiny) and none of the responsive breakpoints activate. width=device-width makes the layout respond.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5, // allow pinch-zoom for accessibility
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
