@@ -133,6 +133,11 @@ export default function SignupPage() {
           {loading ? "Creating account…" : "Create free account"}
           {!loading && <ArrowRight size={15} />}
         </Button>
+        <p className="text-center text-[11.5px] leading-relaxed text-ink-faint">
+          By creating an account you agree to our{" "}
+          <Link href="/terms" className="underline hover:text-ink">Terms of Service</Link> and{" "}
+          <Link href="/privacy" className="underline hover:text-ink">Privacy Policy</Link>.
+        </p>
       </form>
       <p className="mt-6 text-[13.5px] text-ink-muted">
         Already have an account?{" "}
