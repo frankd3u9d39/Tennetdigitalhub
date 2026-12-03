@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Tennet",
+    "slug": "tennet-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "tennet",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0a0e1e",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#0a0e1e",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ng.com.tennetdigitalhub.app"
+    },
+    "android": {
+      "package": "ng.com.tennetdigitalhub.app"
+    },
+    "plugins": ["expo-router"]
+  }
+}

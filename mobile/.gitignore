@@ -1,0 +1,11 @@
+node_modules/
+.expo/
+dist/
+web-build/
+*.log
+.DS_Store
+# Native builds
+ios/
+android/
+# Expo
+.expo-shared/
