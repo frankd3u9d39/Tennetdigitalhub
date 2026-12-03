@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/auth-server";
+import { getRequestUser } from "@/lib/auth-server";
 import { retrieveIdentity, RetrievalError, type RetrievalType } from "@/lib/retrieval";
 
 const NO_STORE = { "Cache-Control": "no-store, max-age=0" };
@@ -7,7 +7,7 @@ export const maxDuration = 60;
 
 // POST /api/verify/retrieval { type: "bvn_phone" | "nin_phone" | "nin_tracking", query, consent: true }
 export async function POST(req: NextRequest) {
-  const user = await getSessionUser();
+  const user = await getRequestUser(req);
   if (!user) return NextResponse.json({ error: "Not authenticated." }, { status: 401, headers: NO_STORE });
 
   const body = (await req.json().catch(() => null)) as {

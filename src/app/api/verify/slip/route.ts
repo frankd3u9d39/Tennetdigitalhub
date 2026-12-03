@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/auth-server";
+import { getRequestUser } from "@/lib/auth-server";
 import { IdentityError, slipIdentity } from "@/lib/identity";
 import type { SlipTier } from "@/lib/identity-prices";
 
@@ -12,7 +12,7 @@ export const maxDuration = 90;
 // POST /api/verify/slip { type: "nin" | "bvn", number, consent: true, tier: "standard" | "premium" }
 // Charged separately from the lookup. Returns the PDF as base64 for the browser to download; nothing is stored here.
 export async function POST(req: NextRequest) {
-  const user = await getSessionUser();
+  const user = await getRequestUser(req);
   if (!user) return NextResponse.json({ error: "Not authenticated." }, { status: 401, headers: NO_STORE });
 
   const body = (await req.json().catch(() => null)) as { type?: string; number?: unknown; consent?: unknown; tier?: string; expectedPrice?: unknown } | null;

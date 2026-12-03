@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/auth-server";
+import { getRequestUser } from "@/lib/auth-server";
 import { FundingError } from "@/lib/funding";
 import { withdrawFunds } from "@/lib/withdrawals";
 
 // POST /api/wallet/withdraw
 export async function POST(req: NextRequest) {
-  const user = await getSessionUser();
+  const user = await getRequestUser(req);
   if (!user) return NextResponse.json({ error: "Not authenticated." }, { status: 401 });
 
   const body = (await req.json().catch(() => null)) as {

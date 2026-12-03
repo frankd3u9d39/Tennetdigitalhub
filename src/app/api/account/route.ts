@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { getAccountSnapshot } from "@/lib/db";
-import { getSessionUser } from "@/lib/auth-server";
+import { getRequestUser } from "@/lib/auth-server";
 
-export async function GET() {
-  const user = await getSessionUser();
+export async function GET(req: Request) {
+  const user = await getRequestUser(req);
   if (!user) {
     return NextResponse.json({ error: "Not authenticated." }, { status: 401 });
   }

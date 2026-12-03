@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/auth-server";
+import { getRequestUser } from "@/lib/auth-server";
 import { resolveAccountName } from "@/lib/paystack";
 import { rateLimit } from "@/lib/ratelimit";
 
 // GET /api/wallet/resolve-account?accountNumber=...&bankCode=...
 export async function GET(req: NextRequest) {
-  const user = await getSessionUser();
+  const user = await getRequestUser(req);
   if (!user) return NextResponse.json({ error: "Not authenticated." }, { status: 401 });
 
   const accountNumber = req.nextUrl.searchParams.get("accountNumber")?.replace(/\D/g, "") ?? "";

@@ -1,17 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/auth-server";
+import { getRequestUser } from "@/lib/auth-server";
 import { FundingError, startFunding, simulateTestDeposit, isPaystackTestMode, testDepositsAllowed } from "@/lib/funding";
 import { PaystackConfigError, PaystackUnavailableError } from "@/lib/paystack";
 
-export async function GET() {
-  const user = await getSessionUser();
+export async function GET(req: Request) {
+  const user = await getRequestUser(req);
   if (!user) return NextResponse.json({ error: "Not authenticated." }, { status: 401 });
   return NextResponse.json({ isTestMode: isPaystackTestMode() });
 }
 
 // POST /api/wallet/fund { amountNaira, simulate?: boolean }
 export async function POST(req: NextRequest) {
-  const user = await getSessionUser();
+  const user = await getRequestUser(req);
   if (!user) return NextResponse.json({ error: "Not authenticated." }, { status: 401 });
 
   const body = (await req.json().catch(() => null)) as { amountNaira?: unknown; simulate?: boolean } | null;

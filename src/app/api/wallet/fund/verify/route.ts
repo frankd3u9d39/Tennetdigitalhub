@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/auth-server";
+import { getRequestUser } from "@/lib/auth-server";
 import { FundingError, verifyAndCredit } from "@/lib/funding";
 import { PaystackConfigError, PaystackUnavailableError } from "@/lib/paystack";
 
 // GET /api/wallet/fund/verify?reference=TDF…  → { status: "success" | "pending" | "failed", amountNaira }
 // Confirms the payment with Paystack and credits the wallet (once). Safe to call repeatedly.
 export async function GET(req: NextRequest) {
-  const user = await getSessionUser();
+  const user = await getRequestUser(req);
   if (!user) return NextResponse.json({ error: "Not authenticated." }, { status: 401 });
 
   const reference = req.nextUrl.searchParams.get("reference") ?? "";

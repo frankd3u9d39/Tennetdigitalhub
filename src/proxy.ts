@@ -12,6 +12,9 @@ const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 function csrfBlocked(req: NextRequest): boolean {
   if (!MUTATING.has(req.method)) return false;
   if (req.nextUrl.pathname.startsWith("/api/webhooks/")) return false;
+  // Bearer-token requests (the mobile app) carry no cookies, so they can't be forged via CSRF. The token itself is
+  // the proof of identity, and an attacker's page cannot read or set it. Skip the same-origin check for them.
+  if ((req.headers.get("authorization") || "").startsWith("Bearer ")) return false;
   const origin = req.headers.get("origin");
   const host = req.headers.get("host");
   try {

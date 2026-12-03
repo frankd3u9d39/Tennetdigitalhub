@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/auth-server";
+import { getRequestUser } from "@/lib/auth-server";
 import { IdentityError, lookupIdentity } from "@/lib/identity";
 
 // Personal data must never be cached by the browser, a proxy, or the CDN.
@@ -11,7 +11,7 @@ export const maxDuration = 60;
 // POST /api/verify/lookup { type: "nin" | "bvn", number, consent: true }
 // The server debits the wallet, asks the provider, and refunds unless the customer receives a result.
 export async function POST(req: NextRequest) {
-  const user = await getSessionUser();
+  const user = await getRequestUser(req);
   if (!user) return NextResponse.json({ error: "Not authenticated." }, { status: 401, headers: NO_STORE });
 
   const body = (await req.json().catch(() => null)) as { type?: string; number?: unknown; consent?: unknown; expectedPrice?: unknown } | null;

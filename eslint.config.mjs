@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The React Native / Expo app has its own toolchain and types.
+    "mobile/**",
   ]),
 ]);
 
