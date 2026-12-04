@@ -9,6 +9,7 @@ const ITEMS: { title: string; desc: string; icon: keyof typeof Ionicons.glyphMap
   { title: "Data", desc: "Buy data bundles", icon: "wifi-outline", href: "/service/data" },
   { title: "Electricity", desc: "Pay prepaid or postpaid meters", icon: "flash-outline", href: "/service/electricity" },
   { title: "Cable TV", desc: "DStv, GOtv, StarTimes", icon: "tv-outline", href: "/service/cable" },
+  { title: "Exam PINs", desc: "WAEC, NECO, NABTEB", icon: "school-outline", href: "/service/exam" },
 ];
 
 export default function BillsHub() {

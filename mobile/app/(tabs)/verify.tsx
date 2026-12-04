@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { formatNaira } from "@/lib/format";
 import { theme } from "@/lib/theme";
 
-type Svc = { title: string; desc: string; price: number; icon: keyof typeof Ionicons.glyphMap; href: string };
+type Svc = { title: string; desc: string; price?: number; icon: keyof typeof Ionicons.glyphMap; href: string };
 
 const SECTIONS: { heading: string; items: Svc[] }[] = [
   {
@@ -24,6 +24,13 @@ const SECTIONS: { heading: string; items: Svc[] }[] = [
       { title: "BVN verification", desc: "Match a BVN and pull enrolment details", price: 250, icon: "shield-checkmark-outline", href: "/service/lookup?type=bvn" },
       { title: "BVN phone search", desc: "Recover a BVN from a registered phone number", price: 300, icon: "call-outline", href: "/service/retrieval?type=bvn_phone" },
       { title: "BVN slip (PDF)", desc: "Generate an official BVN slip", price: 300, icon: "document-text-outline", href: "/service/slip?type=bvn" },
+    ],
+  },
+  {
+    heading: "Registrations & corrections",
+    items: [
+      { title: "NIN modification", desc: "Correct name, phone or address", icon: "create-outline", href: "/service/nin-modification" },
+      { title: "CAC registration", desc: "Register a business, company or NGO", icon: "business-outline", href: "/service/cac" },
     ],
   },
 ];
@@ -59,7 +66,7 @@ export default function VerifyHub() {
                     <Text style={{ fontSize: 14.5, color: theme.ink, fontWeight: "500" }}>{s.title}</Text>
                     <Text style={{ fontSize: 12, color: theme.inkFaint }} numberOfLines={1}>{s.desc}</Text>
                   </View>
-                  <Text style={{ fontSize: 12.5, color: theme.accent, fontWeight: "600" }}>{formatNaira(s.price)}</Text>
+                  {s.price !== undefined ? <Text style={{ fontSize: 12.5, color: theme.accent, fontWeight: "600" }}>{formatNaira(s.price)}</Text> : null}
                   <Ionicons name="chevron-forward" size={16} color={theme.inkFaint} />
                 </Pressable>
               ))}
