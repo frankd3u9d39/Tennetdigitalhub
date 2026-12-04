@@ -10,7 +10,7 @@ import { billsError, parseKind, requireUser } from "@/lib/bills-http";
 // → { valid, name?, provider?, plans? }. Lets the UI show "Account name: …" before the user pays, and the
 // available packages for a cable smartcard. For cable, pay with the same provider that answered.
 export async function POST(req: NextRequest) {
-  const { error } = await requireUser();
+  const { error } = await requireUser(req);
   if (error) return error;
 
   const body = (await req.json().catch(() => null)) as {

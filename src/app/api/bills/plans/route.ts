@@ -7,7 +7,7 @@ import { billsError, requireUser } from "@/lib/bills-http";
 // GET /api/bills/plans?provider=vtugate&network=mtn&variant=sme   (data bundles)
 // → { plans: [{ code, name, priceNaira }] }. Plan codes only work with the provider that returned them.
 export async function GET(req: NextRequest) {
-  const { error } = await requireUser();
+  const { error } = await requireUser(req);
   if (error) return error;
 
   const q = req.nextUrl.searchParams;

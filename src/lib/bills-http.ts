@@ -1,12 +1,12 @@
 import "server-only";
 import { NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/auth-server";
+import { getRequestUser } from "@/lib/auth-server";
 import { BillError } from "@/lib/bills";
 import { ProviderUnavailableError, ProviderUnknownOutcomeError } from "@/lib/bill-providers/types";
 
-/** Returns the signed-in user, or a 401 response to return straight away. */
-export async function requireUser() {
-  const user = await getSessionUser();
+/** Returns the signed-in user (cookie session or mobile Bearer token), or a 401 response to return straight away. */
+export async function requireUser(req: Request) {
+  const user = await getRequestUser(req);
   if (!user) return { user: null, error: NextResponse.json({ error: "Not authenticated." }, { status: 401 }) };
   return { user, error: null };
 }

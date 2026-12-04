@@ -7,7 +7,7 @@ import { getSettings } from "@/lib/settings";
 // GET /api/bills/networks?kind=airtime|data|electricity|cable
 // → { options: [{ provider, network, label, variants? }] }  (networks, discos or TV providers per provider)
 export async function GET(req: NextRequest) {
-  const { error } = await requireUser();
+  const { error } = await requireUser(req);
   if (error) return error;
 
   const kind = parseKind(req.nextUrl.searchParams.get("kind"));

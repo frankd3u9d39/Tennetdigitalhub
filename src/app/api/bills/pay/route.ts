@@ -14,7 +14,7 @@ export const maxDuration = 150;
 // The wallet is debited first; a payment that definitely fails is refunded automatically (and airtime /
 // electricity move to the next provider first). "pending" is normal: poll /api/bills/status?reference=…
 export async function POST(req: NextRequest) {
-  const { user, error } = await requireUser();
+  const { user, error } = await requireUser(req);
   if (error) return error;
 
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
