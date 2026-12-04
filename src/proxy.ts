@@ -9,6 +9,19 @@ const AUTH_PAGES = ["/login", "/signup"];
 // webhook is called server-to-server (no Origin) and is verified by its HMAC signature instead, so it is exempt.
 const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
+// CORS for the API, so the mobile app (and any browser/PWA client on another origin) can call it. Credentials
+// (cookies) are deliberately NOT allowed cross-origin — the app authenticates with a Bearer token, so the website's
+// cookie session is never exposed to other sites.
+function corsHeaders(origin: string | null): Record<string, string> {
+  return {
+    "Access-Control-Allow-Origin": origin || "*",
+    "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
+    "Access-Control-Allow-Headers": "authorization, content-type",
+    "Access-Control-Max-Age": "86400",
+    Vary: "Origin",
+  };
+}
+
 function csrfBlocked(req: NextRequest): boolean {
   if (!MUTATING.has(req.method)) return false;
   if (req.nextUrl.pathname.startsWith("/api/webhooks/")) return false;
@@ -28,10 +41,20 @@ export async function proxy(req: NextRequest) {
   // API requests only need the same-origin check; they re-verify the session themselves and don't use the page
   // redirect logic below, so handle and return early (keeps the Supabase round-trip off every API call).
   if (req.nextUrl.pathname.startsWith("/api/")) {
-    if (csrfBlocked(req)) {
-      return NextResponse.json({ error: "Cross-site request refused." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+    const origin = req.headers.get("origin");
+    // Answer the CORS preflight directly (no redirect), so cross-origin app/web clients can call the API.
+    if (req.method === "OPTIONS") {
+      return new NextResponse(null, { status: 204, headers: corsHeaders(origin) });
     }
-    return NextResponse.next({ request: req });
+    if (csrfBlocked(req)) {
+      return NextResponse.json(
+        { error: "Cross-site request refused." },
+        { status: 403, headers: { "Cache-Control": "no-store", ...corsHeaders(origin) } }
+      );
+    }
+    const res = NextResponse.next({ request: req });
+    for (const [k, v] of Object.entries(corsHeaders(origin))) res.headers.set(k, v);
+    return res;
   }
 
   let res = NextResponse.next({ request: req });
