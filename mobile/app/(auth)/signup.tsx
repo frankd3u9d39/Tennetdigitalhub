@@ -4,6 +4,7 @@ import { Link, Redirect, router } from "expo-router";
 import { useAuth } from "@/lib/auth";
 import { theme } from "@/lib/theme";
 import { Logo } from "@/components/Logo";
+import { GoogleButton, OrDivider } from "@/components/GoogleButton";
 import { Button, Field, Input } from "@/components/ui";
 
 export default function Signup() {
@@ -62,6 +63,8 @@ export default function Signup() {
           {notice ? <Text style={{ color: theme.success, fontSize: 13 }}>{notice}</Text> : null}
 
           <Button label="Create account" onPress={submit} loading={busy} />
+          <OrDivider />
+          <GoogleButton />
         </View>
 
         <View style={{ flexDirection: "row", justifyContent: "center", gap: 6 }}>
