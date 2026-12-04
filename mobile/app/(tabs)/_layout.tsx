@@ -18,8 +18,10 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      sceneContainerStyle={{ backgroundColor: theme.canvas }}
       screenOptions={{
         headerShown: false,
+        sceneStyle: { backgroundColor: theme.canvas },
         tabBarActiveTintColor: theme.accent,
         tabBarInactiveTintColor: theme.inkFaint,
         tabBarStyle: {

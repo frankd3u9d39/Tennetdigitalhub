@@ -6,7 +6,7 @@ import { theme } from "@/lib/theme";
 
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider style={{ flex: 1, backgroundColor: theme.canvas }}>
       <AuthProvider>
         <StatusBar style="light" />
         <Stack

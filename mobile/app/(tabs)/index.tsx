@@ -44,7 +44,7 @@ export default function Dashboard() {
   const recent = data?.ledger.slice(0, 5) ?? [];
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.canvas }} edges={["top"]}>
       <ScrollView
         contentContainerStyle={{ padding: 18, gap: 16 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.accent} />}

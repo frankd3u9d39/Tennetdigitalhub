@@ -109,7 +109,7 @@ export default function Wallet() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.canvas }} edges={["top"]}>
       <ScrollView
         contentContainerStyle={{ padding: 18, gap: 16 }}
         keyboardShouldPersistTaps="handled"

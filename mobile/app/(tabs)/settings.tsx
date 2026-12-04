@@ -38,7 +38,7 @@ export default function Settings() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.canvas }} edges={["top"]}>
       <ScrollView contentContainerStyle={{ padding: 18, gap: 16 }}>
         <Text style={{ fontSize: 22, fontWeight: "700", color: theme.ink }}>Settings</Text>
 

@@ -36,7 +36,7 @@ export default function Verify() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.canvas }} edges={["top"]}>
       <ScrollView contentContainerStyle={{ padding: 18, gap: 16 }} keyboardShouldPersistTaps="handled">
         <Text style={{ fontSize: 22, fontWeight: "700", color: theme.ink }}>Verify identity</Text>
 
