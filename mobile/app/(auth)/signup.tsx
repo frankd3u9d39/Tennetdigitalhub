@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-na
 import { Link, Redirect, router } from "expo-router";
 import { useAuth } from "@/lib/auth";
 import { theme } from "@/lib/theme";
+import { Logo } from "@/components/Logo";
 import { Button, Field, Input } from "@/components/ui";
 
 export default function Signup() {
@@ -40,10 +41,9 @@ export default function Signup() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 24, gap: 22 }}>
-        <View style={{ gap: 6 }}>
-          <Text style={{ fontSize: 30, fontWeight: "700", color: theme.ink }}>
-            Create account
-          </Text>
+        <View style={{ gap: 10 }}>
+          <Logo size={40} wordSize={28} />
+          <Text style={{ fontSize: 22, fontWeight: "700", color: theme.ink, marginTop: 4 }}>Create account</Text>
           <Text style={{ fontSize: 14, color: theme.inkMuted }}>Start verifying in minutes.</Text>
         </View>
 
