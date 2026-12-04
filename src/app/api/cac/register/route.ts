@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/auth-server";
+import { getRequestUser } from "@/lib/auth-server";
 import { orderCacRegistration, CacError } from "@/lib/cac-orders";
 
 const NO_STORE = { "Cache-Control": "no-store, max-age=0" };
 export const maxDuration = 90;
 
 export async function POST(req: NextRequest) {
-  const user = await getSessionUser();
+  const user = await getRequestUser(req);
   if (!user) return NextResponse.json({ error: "Not authenticated." }, { status: 401, headers: NO_STORE });
 
   try {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/auth-server";
+import { getRequestUser } from "@/lib/auth-server";
 import { orderNinModification, pollModificationStatus, ModificationError } from "@/lib/modifications";
 import type { NinModificationInput } from "@/lib/checkmyninbvn";
 
@@ -8,7 +8,7 @@ export const maxDuration = 60;
 
 // POST /api/verify/nin-modification (Submit order)
 export async function POST(req: NextRequest) {
-  const user = await getSessionUser();
+  const user = await getRequestUser(req);
   if (!user) return NextResponse.json({ error: "Not authenticated." }, { status: 401, headers: NO_STORE });
 
   const body = (await req.json().catch(() => null)) as (NinModificationInput & { consent?: boolean }) | null;
@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
 
 // GET /api/verify/nin-modification?reference_id=... (Check status)
 export async function GET(req: NextRequest) {
-  const user = await getSessionUser();
+  const user = await getRequestUser(req);
   if (!user) return NextResponse.json({ error: "Not authenticated." }, { status: 401, headers: NO_STORE });
 
   const referenceId = req.nextUrl.searchParams.get("reference_id");
