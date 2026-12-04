@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect, router } from "expo-router";
-import { Alert, ScrollView, Text, View } from "react-native";
+import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { api, type AccountSnapshot } from "@/lib/api";
 import { formatDate } from "@/lib/format";
@@ -48,6 +49,18 @@ export default function Settings() {
           <Row label="Account ref" value={user?.reference ?? "—"} />
           <Row label="Member since" value={user ? formatDate(user.memberSince) : "—"} />
         </Card>
+
+        <Pressable
+          onPress={() => router.push("/service/history")}
+          style={({ pressed }) => [
+            { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 14, padding: 16 },
+            pressed && { opacity: 0.85 },
+          ]}
+        >
+          <Ionicons name="time-outline" size={20} color={theme.accent} />
+          <Text style={{ flex: 1, color: theme.ink, fontSize: 14.5 }}>Transaction history</Text>
+          <Ionicons name="chevron-forward" size={16} color={theme.inkFaint} />
+        </Pressable>
 
         <Button label="Sign out" variant="secondary" onPress={confirmSignOut} />
 

@@ -1,7 +1,6 @@
 import { useCallback, useState } from "react";
-import { useFocusEffect } from "expo-router";
+import { Stack, useFocusEffect } from "expo-router";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { api, type AccountSnapshot, type LedgerEntry } from "@/lib/api";
 import { formatNaira, formatDate } from "@/lib/format";
 import { theme } from "@/lib/theme";
@@ -25,12 +24,12 @@ export default function History() {
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.canvas }} edges={["top"]}>
+    <>
+      <Stack.Screen options={{ title: "Transaction history" }} />
       <ScrollView
         contentContainerStyle={{ padding: 18, gap: 14 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={theme.accent} />}
       >
-        <Text style={{ fontSize: 22, fontWeight: "700", color: theme.ink }}>History</Text>
         {error ? <Text style={{ color: theme.danger, fontSize: 13 }}>{error}</Text> : null}
         {ledger.length === 0 && !error ? (
           <Card><Text style={{ color: theme.inkFaint, fontSize: 13.5 }}>No transactions yet.</Text></Card>
@@ -51,6 +50,6 @@ export default function History() {
           </Card>
         ))}
       </ScrollView>
-    </SafeAreaView>
+    </>
   );
 }

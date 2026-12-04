@@ -11,7 +11,7 @@ import { Card } from "@/components/ui";
 const actions = [
   { label: "Fund", icon: "add-circle-outline" as const, href: "/(tabs)/wallet" as const },
   { label: "Verify", icon: "finger-print-outline" as const, href: "/(tabs)/verify" as const },
-  { label: "History", icon: "time-outline" as const, href: "/(tabs)/history" as const },
+  { label: "History", icon: "time-outline" as const, href: "/service/history" as const },
 ];
 
 export default function Dashboard() {

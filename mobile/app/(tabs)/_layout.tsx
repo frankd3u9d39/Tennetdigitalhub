@@ -47,8 +47,8 @@ export default function TabsLayout() {
         options={{ title: "Verify", tabBarIcon: ({ color, size }) => <Ionicons name="finger-print-outline" size={size} color={color} /> }}
       />
       <Tabs.Screen
-        name="history"
-        options={{ title: "History", tabBarIcon: ({ color, size }) => <Ionicons name="time-outline" size={size} color={color} /> }}
+        name="bills"
+        options={{ title: "Bills", tabBarIcon: ({ color, size }) => <Ionicons name="receipt-outline" size={size} color={color} /> }}
       />
       <Tabs.Screen
         name="settings"
