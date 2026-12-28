@@ -80,8 +80,8 @@ export async function getSessionUser(): Promise<AuthUser | null> {
 /**
  * The native (mobile) app authenticates with a Supabase access token in the `Authorization: Bearer …` header instead
  * of a browser cookie. Validate the token with Supabase, then apply the same suspended check as the web session.
- * Two-factor is a browser-session concept (aal2); the mobile app completes it in Supabase before it holds a session,
- * so a valid token already satisfies it.
+ * Supabase issues a token as soon as the password is right, before any two-factor code, so an account with two-factor
+ * on must present a token that was upgraded by entering the code ("aal2"), exactly like the website.
  */
 export async function getBearerUser(req: Request): Promise<AuthUser | null> {
   const header = req.headers.get("authorization") || req.headers.get("Authorization");
@@ -97,6 +97,11 @@ export async function getBearerUser(req: Request): Promise<AuthUser | null> {
   const { data, error } = await supabase.auth.getUser(token);
   if (error || !data.user?.email) return null;
 
+  if ((data.user.factors ?? []).some((f) => f.factor_type === "totp" && f.status === "verified")) {
+    const { data: claims } = await supabase.auth.getClaims(token);
+    if (claims?.claims?.aal !== "aal2") return null;
+  }
+
   const row = (await pool.query(`select suspended_at from public.app_users where email = $1`, [data.user.email])).rows[0];
   if (row?.suspended_at) return null;
 
@@ -105,10 +110,11 @@ export async function getBearerUser(req: Request): Promise<AuthUser | null> {
 
 /**
  * The authenticated user for an API request, from either source: a Bearer token (mobile app) or the browser session
- * cookie (web). Use this in API routes that both the website and the mobile app call.
+ * cookie (web). Use this in API routes that both the website and the mobile app call. A request that sends a token is
+ * judged on that token alone: it never falls back to the cookie, because the proxy skips its same-site check for it.
  */
 export async function getRequestUser(req: Request): Promise<AuthUser | null> {
-  return (await getBearerUser(req)) ?? (await getSessionUser());
+  return req.headers.get("authorization")?.startsWith("Bearer ") ? getBearerUser(req) : getSessionUser();
 }
 
 /** Admins must have two-factor set up, unless REQUIRE_ADMIN_MFA is explicitly set to "false". */
