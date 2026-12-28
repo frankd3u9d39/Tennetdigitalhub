@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
-import { Chip } from "@/components/ui";
+import { Chip, Text } from "@/components/ui";
 import { api } from "@/lib/api";
+import { formatNaira } from "@/lib/format";
 import { theme } from "@/lib/theme";
 
 export interface NetworkOption {
@@ -28,6 +29,12 @@ export function useNetworks(kind: string) {
   }, [kind]);
 
   return { options, loading, error };
+}
+
+/** Shows the service fee when there is one, so the total on the button is never a surprise. */
+export function Fee({ amount, total }: { amount: number; total: number }) {
+  if (!amount || total <= amount) return null;
+  return <Text style={{ fontSize: 12.5, lineHeight: 18, color: theme.inkMuted }}>{`Includes a ${formatNaira(total - amount)} service fee.`}</Text>;
 }
 
 /** Selectable chips for picking a network/disco/provider. */

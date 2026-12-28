@@ -49,7 +49,7 @@ export default function Data() {
     try {
       const r = await api<{ reference: string; status: string }>("/api/bills/pay", {
         method: "POST",
-        body: { kind: "data", network: net.network, variant: variant || undefined, provider: net.provider, planCode: plan.code, customerId: phone },
+        body: { kind: "data", network: net.network, variant: variant || undefined, provider: net.provider, planCode: plan.code, customerId: phone, expectedChargeNaira: plan.priceNaira },
       });
       setDone(`${plan.name} to ${phone} ${r.status === "successful" ? "was delivered" : "is processing"}. Ref: ${r.reference}`);
     } catch (e) {

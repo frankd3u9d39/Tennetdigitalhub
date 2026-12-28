@@ -4,13 +4,15 @@ import { Image, Pressable, ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { api, type IdentityResult } from "@/lib/api";
 import { formatNaira } from "@/lib/format";
+import { usePrices, useReloadPrices } from "@/lib/prices";
 import { theme } from "@/lib/theme";
 import { Button, Card, Field, Input, ServiceHero, Text } from "@/components/ui";
 
 export default function Lookup() {
   const { type: raw } = useLocalSearchParams<{ type: string }>();
   const type: "nin" | "bvn" = raw === "bvn" ? "bvn" : "nin";
-  const price = 250;
+  const price = usePrices().identity[type];
+  const reloadPrices = useReloadPrices();
 
   const [number, setNumber] = useState("");
   const [consent, setConsent] = useState(false);
@@ -28,6 +30,7 @@ export default function Lookup() {
       setResult(await api<IdentityResult>("/api/verify/lookup", { method: "POST", body: { type, number, consent: true, expectedPrice: price } }));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Verification failed.");
+      reloadPrices();
     } finally {
       setBusy(false);
     }

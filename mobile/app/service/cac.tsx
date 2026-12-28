@@ -5,15 +5,15 @@ import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { CONFIG } from "@/lib/config";
 import { formatNaira } from "@/lib/format";
+import { usePrices } from "@/lib/prices";
 import { supabase } from "@/lib/supabase";
 import { theme } from "@/lib/theme";
 import { Button, Card, Field, Input, ServiceHero, OptionRow, Text } from "@/components/ui";
 
-// Prices match CAC_PRICING on the server, which is what actually gets charged.
-const TYPES: { key: "business_name" | "company_1m" | "ngo"; label: string; price: number }[] = [
-  { key: "business_name", label: "Business name", price: 18000 },
-  { key: "company_1m", label: "Company (₦1M shares)", price: 45000 },
-  { key: "ngo", label: "NGO or trustees", price: 85000 },
+const TYPES: { key: "business_name" | "company_1m" | "ngo"; label: string }[] = [
+  { key: "business_name", label: "Business name" },
+  { key: "company_1m", label: "Company (₦1M shares)" },
+  { key: "ngo", label: "NGO or trustees" },
 ];
 
 export default function Cac() {
@@ -24,7 +24,8 @@ export default function Cac() {
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
 
-  const price = TYPES.find((t) => t.key === type)!.price;
+  const prices = usePrices().cac;
+  const price = prices[type];
 
   const pick = async () => {
     const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, quality: 0.8 });
@@ -76,7 +77,7 @@ export default function Cac() {
               {TYPES.map((t) => {
                 const on = type === t.key;
                 return (
-                  <OptionRow key={t.key} label={t.label} price={t.price} on={on} onPress={() => setType(t.key)} />
+                  <OptionRow key={t.key} label={t.label} price={prices[t.key]} on={on} onPress={() => setType(t.key)} />
                 );
               })}
             </View>

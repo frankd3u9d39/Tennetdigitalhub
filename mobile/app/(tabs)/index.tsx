@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { api, type AccountSnapshot } from "@/lib/api";
 import { formatNaira } from "@/lib/format";
+import { usePrices } from "@/lib/prices";
 import { getService, type ServiceId } from "@/lib/services";
 import { theme } from "@/lib/theme";
 import { BalanceArt, StackArt } from "@/components/Shapes";
@@ -40,6 +41,7 @@ export default function Dashboard() {
   const shown = day ? ledger.filter((l) => sameDay(new Date(l.createdAt), day)) : ledger.slice(0, 5);
   const balance = data ? formatNaira(data.balance) : "—";
   const today = new Date().toLocaleDateString("en-NG", { day: "numeric", month: "short" });
+  const prices = usePrices();
   const nin = getService("nin-lookup");
   const airtime = getService("airtime");
 
@@ -87,7 +89,7 @@ export default function Dashboard() {
         <View style={{ flexDirection: "row", gap: 10 }}>
           <Block tone="orange" onPress={() => open("nin-lookup")} label={nin.title} style={{ flex: 1.15, minHeight: 236, justifyContent: "space-between" }}>
             <View style={{ gap: 16 }}>
-              <Tag>{formatNaira(nin.price!)}</Tag>
+              <Tag>{formatNaira(prices.identity.nin)}</Tag>
               <View style={{ gap: 6 }}>
                 <Text style={styles.tileTitle}>NIN check</Text>
                 <Text style={styles.tileText}>{nin.desc}</Text>

@@ -4,9 +4,10 @@ import { ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
 import { formatNaira } from "@/lib/format";
+import { usePrices, useReloadPrices, withFee } from "@/lib/prices";
 import { theme } from "@/lib/theme";
 import { Button, Card, Field, Input, ServiceHero, Text } from "@/components/ui";
-import { NetworkChips, useNetworks, type NetworkOption } from "@/components/bills";
+import { Fee, NetworkChips, useNetworks, type NetworkOption } from "@/components/bills";
 
 export default function Electricity() {
   const { options, loading, error: netError } = useNetworks("electricity");
@@ -19,6 +20,10 @@ export default function Electricity() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
+
+  const markup = usePrices().markup.electricity;
+  const reloadPrices = useReloadPrices();
+  const total = withFee(Number(amount) || 0, markup);
 
   const validate = async () => {
     setError(""); setCustomer(""); setDone("");
@@ -49,11 +54,12 @@ export default function Electricity() {
     try {
       const r = await api<{ reference: string; status: string }>("/api/bills/pay", {
         method: "POST",
-        body: { kind: "electricity", network: net.network, customerId: meter, phone, amountNaira: n, provider: net.provider },
+        body: { kind: "electricity", network: net.network, customerId: meter, phone, amountNaira: n, provider: net.provider, expectedChargeNaira: total },
       });
       setDone(`${formatNaira(n)} to ${customer} ${r.status === "successful" ? "paid — check history for your token" : "is processing"}. Ref: ${r.reference}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Payment failed.");
+      reloadPrices();
     } finally {
       setBusy(false);
     }
@@ -83,7 +89,8 @@ export default function Electricity() {
               <Field label="Amount (NGN)">
                 <Input value={amount} onChangeText={(v) => setAmount(v.replace(/\D/g, ""))} placeholder="Minimum ₦1,000" keyboardType="number-pad" />
               </Field>
-              <Button label={amount ? `Pay ${formatNaira(Number(amount) || 0)}` : "Pay"} onPress={submit} loading={busy} />
+              <Fee amount={Number(amount) || 0} total={total} />
+              <Button label={amount ? `Pay ${formatNaira(total)}` : "Pay"} onPress={submit} loading={busy} />
             </>
           ) : null}
 

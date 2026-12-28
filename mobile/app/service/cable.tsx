@@ -50,7 +50,7 @@ export default function Cable() {
     try {
       const r = await api<{ reference: string; status: string }>("/api/bills/pay", {
         method: "POST",
-        body: { kind: "cable", network: net.network, customerId: card, phone, planCode: plan.code, provider: net.provider },
+        body: { kind: "cable", network: net.network, customerId: card, phone, planCode: plan.code, expectedChargeNaira: plan.priceNaira, provider: net.provider },
       });
       setDone(`${plan.name} for ${customer} ${r.status === "successful" ? "was activated" : "is processing"}. Ref: ${r.reference}`);
     } catch (e) {

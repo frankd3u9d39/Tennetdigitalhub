@@ -4,13 +4,14 @@ import { Pressable, ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
 import { formatNaira } from "@/lib/format";
+import { usePrices } from "@/lib/prices";
 import { theme } from "@/lib/theme";
 import { Button, Card, Field, ServiceHero, OptionRow, Text } from "@/components/ui";
 
-const EXAMS = [
-  { id: 1, name: "WAEC Result Checker PIN", price: 3900 },
-  { id: 2, name: "NECO Result Token", price: 1500 },
-  { id: 3, name: "NABTEB Scratch Card", price: 1500 },
+const EXAMS: { id: 1 | 2 | 3; name: string }[] = [
+  { id: 1, name: "WAEC Result Checker PIN" },
+  { id: 2, name: "NECO Result Token" },
+  { id: 3, name: "NABTEB Scratch Card" },
 ];
 
 export default function Exam() {
@@ -20,8 +21,9 @@ export default function Exam() {
   const [error, setError] = useState("");
   const [result, setResult] = useState<{ pin?: string; reference: string } | null>(null);
 
+  const prices = usePrices().exam;
   const sel = EXAMS.find((e) => e.id === provider);
-  const total = sel ? sel.price * qty : 0;
+  const total = sel ? prices[sel.id] * qty : 0;
 
   const submit = async () => {
     setError("");
@@ -49,7 +51,7 @@ export default function Exam() {
               {EXAMS.map((e) => {
                 const on = provider === e.id;
                 return (
-                  <OptionRow key={e.id} label={e.name} price={e.price} on={on} onPress={() => setProvider(e.id)} />
+                  <OptionRow key={e.id} label={e.name} price={prices[e.id]} on={on} onPress={() => setProvider(e.id)} />
                 );
               })}
             </View>

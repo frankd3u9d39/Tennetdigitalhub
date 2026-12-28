@@ -17,7 +17,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, fonts } from "@/components/Text";
 import type { LedgerEntry } from "@/lib/api";
 import { formatDate, formatNaira } from "@/lib/format";
-import { getService, priceLabel, type Service, type ServiceId } from "@/lib/services";
+import { priceLabel, usePrices } from "@/lib/prices";
+import { getService, type Service, type ServiceId } from "@/lib/services";
 import { blocks, TAB_BAR_CLEARANCE, theme, type Tone } from "@/lib/theme";
 
 export { Text };
@@ -207,7 +208,7 @@ export function Badge({ status }: { status: string }) {
 
 /** A service in a list. */
 export function ServiceRow({ service, first }: { service: Service; first?: boolean }) {
-  const cost = priceLabel(service);
+  const cost = priceLabel(service.id as ServiceId, usePrices());
   return (
     <Pressable
       onPress={() => router.push(service.href as never)}
@@ -254,7 +255,8 @@ export function LedgerRow({ entry, first, detailed }: { entry: LedgerEntry; firs
 /** The coloured header at the top of a service screen. `price` overrides the listed one when it varies. */
 export function ServiceHero({ id, price }: { id: ServiceId; price?: number }) {
   const s = getService(id);
-  const cost = price !== undefined ? formatNaira(price) : priceLabel(s);
+  const listed = priceLabel(id, usePrices());
+  const cost = price !== undefined ? formatNaira(price) : listed;
   return (
     <Block tone={s.tone} style={{ gap: 14 }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>

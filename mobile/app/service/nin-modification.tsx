@@ -3,19 +3,12 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { api } from "@/lib/api";
 import { formatNaira } from "@/lib/format";
+import { usePrices } from "@/lib/prices";
 import { theme } from "@/lib/theme";
 import { Button, Card, Chip, Field, Input, ServiceHero, Text } from "@/components/ui";
 import { Consent } from "./lookup";
 
 type SType = "nin_name_modification" | "nin_phone_modification" | "nin_address_modification" | "nin_validation";
-
-// Prices match MODIFICATION_PRICING on the server, which is what actually gets charged.
-const PRICE: Record<SType, number> = {
-  nin_name_modification: 17500,
-  nin_phone_modification: 17500,
-  nin_address_modification: 17500,
-  nin_validation: 6500,
-};
 
 const CHANGES: { key: SType; label: string }[] = [
   { key: "nin_name_modification", label: "Name" },
@@ -40,7 +33,7 @@ export default function NinModification() {
   const [order, setOrder] = useState<{ message?: string; trackingRef: string } | null>(null);
 
   const type: SType = validating ? "nin_validation" : change;
-  const price = PRICE[type];
+  const price = usePrices().modification[type];
   const set = (k: string) => (v: string) => setF((p) => ({ ...p, [k]: v }));
   const digits = (k: string) => (v: string) => set(k)(v.replace(/\D/g, "").slice(0, 11));
   const upper = (k: string) => (f[k] ?? "").trim().toUpperCase();

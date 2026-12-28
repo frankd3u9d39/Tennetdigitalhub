@@ -3,13 +3,13 @@ import { Stack } from "expo-router";
 import { Image, Pressable, ScrollView, View } from "react-native";
 import { api } from "@/lib/api";
 import { formatNaira } from "@/lib/format";
+import { usePrices } from "@/lib/prices";
 import { theme } from "@/lib/theme";
 import { Button, Card, Field, Input, ServiceHero, Chip, Text } from "@/components/ui";
 import { Consent, Detail } from "./lookup";
 
-const PRICE = 400;
-
 export default function Demography() {
+  const price = usePrices().retrieval.nin_demography;
   const [firstname, setFirstname] = useState("");
   const [lastname, setLastname] = useState("");
   const [gender, setGender] = useState<"male" | "female" | "">("");
@@ -61,7 +61,7 @@ export default function Demography() {
           <Field label="Date of birth (YYYY-MM-DD)"><Input value={dob} onChangeText={(v) => setDob(v.replace(/[^\d-]/g, "").slice(0, 10))} placeholder="1990-05-15" keyboardType="numbers-and-punctuation" /></Field>
           <Consent type="NIN" on={consent} toggle={() => setConsent((c) => !c)} />
           {error ? <Text style={{ color: theme.danger, fontSize: 13 }}>{error}</Text> : null}
-          <Button label={`Search for ${formatNaira(PRICE)}`} onPress={submit} loading={busy} />
+          <Button label={`Search for ${formatNaira(price)}`} onPress={submit} loading={busy} />
           <Text style={{ fontSize: 12.5, lineHeight: 18, color: theme.inkFaint }}>If no record is found, you are not charged.</Text>
         </Card>
 

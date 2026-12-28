@@ -3,22 +3,24 @@ import { Stack, useLocalSearchParams } from "expo-router";
 import { Image, ScrollView, View } from "react-native";
 import { api } from "@/lib/api";
 import { formatNaira } from "@/lib/format";
+import { usePrices } from "@/lib/prices";
 import { theme } from "@/lib/theme";
 import { Button, Card, Field, Input, ServiceHero, Text } from "@/components/ui";
 import { Consent, Detail } from "./lookup";
 
 type RType = "nin_phone" | "bvn_phone" | "nin_tracking";
 
-const CFG: Record<RType, { title: string; price: number; label: string; placeholder: string; tracking?: boolean }> = {
-  nin_phone: { title: "NIN phone search", price: 350, label: "Registered phone number", placeholder: "08012345678" },
-  bvn_phone: { title: "BVN phone search", price: 300, label: "Registered phone number", placeholder: "08012345678" },
-  nin_tracking: { title: "NIN by tracking ID", price: 350, label: "NIN tracking ID", placeholder: "e.g. 7Y0OG2ZO003KUPG", tracking: true },
+const CFG: Record<RType, { title: string; label: string; placeholder: string; tracking?: boolean }> = {
+  nin_phone: { title: "NIN phone search", label: "Registered phone number", placeholder: "08012345678" },
+  bvn_phone: { title: "BVN phone search", label: "Registered phone number", placeholder: "08012345678" },
+  nin_tracking: { title: "NIN by tracking ID", label: "NIN tracking ID", placeholder: "e.g. 7Y0OG2ZO003KUPG", tracking: true },
 };
 
 export default function Retrieval() {
   const { type: raw } = useLocalSearchParams<{ type: string }>();
   const type: RType = raw === "bvn_phone" ? "bvn_phone" : raw === "nin_tracking" ? "nin_tracking" : "nin_phone";
   const cfg = CFG[type];
+  const price = usePrices().retrieval[type];
   const idKind = type === "bvn_phone" ? "BVN" : "NIN";
 
   const [query, setQuery] = useState("");
@@ -68,7 +70,7 @@ export default function Retrieval() {
           </Field>
           <Consent type={idKind} on={consent} toggle={() => setConsent((c) => !c)} />
           {error ? <Text style={{ color: theme.danger, fontSize: 13 }}>{error}</Text> : null}
-          <Button label={`Search for ${formatNaira(cfg.price)}`} onPress={submit} loading={busy} />
+          <Button label={`Search for ${formatNaira(price)}`} onPress={submit} loading={busy} />
           <Text style={{ fontSize: 12.5, lineHeight: 18, color: theme.inkFaint }}>If no record is found, you are not charged.</Text>
         </Card>
 
