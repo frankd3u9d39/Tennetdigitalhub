@@ -7,6 +7,7 @@ const columns = [
     links: [
       { label: "Verification", href: "#platform" },
       { label: "Pricing", href: "#pricing" },
+      { label: "Android app", href: "/#app" },
       { label: "API reference", href: "#" },
       { label: "Status", href: "#" },
     ],

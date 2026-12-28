@@ -2,13 +2,14 @@
   "expo": {
     "name": "Tennet",
     "slug": "tennet-mobile",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "scheme": "tennet",
     "userInterfaceStyle": "light",
     "backgroundColor": "#f3f3f5",
     "newArchEnabled": true,
     "splash": {
+      "image": "./assets/splash.png",
       "backgroundColor": "#f3f3f5",
       "resizeMode": "contain"
     },
@@ -17,12 +18,31 @@
       "bundleIdentifier": "ng.com.tennetdigitalhub.app"
     },
     "android": {
-      "package": "ng.com.tennetdigitalhub.app"
+      "package": "ng.com.tennetdigitalhub.app",
+      "versionCode": 2,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "plugins": [
       "expo-router",
       "expo-asset",
       "expo-font"
-    ]
+    ],
+    "icon": "./assets/icon.png",
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "a269f116-8e42-4901-9ed8-8fc048afebb5"
+      }
+    },
+    "owner": "holand455"
   }
 }

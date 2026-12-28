@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import {
+  Download,
   LayoutGrid,
   Fingerprint,
   Landmark,
@@ -18,6 +19,7 @@ import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useMobileNav } from "@/lib/mobile-nav";
 import { useWallet } from "@/lib/wallet";
+import { androidApp } from "@/lib/android-app";
 
 const nav = [
   { href: "/dashboard", label: "Overview", icon: LayoutGrid },
@@ -81,6 +83,16 @@ export function Sidebar({ isAdmin }: { isAdmin?: boolean }) {
           </Link>
         );
       })}
+
+      <a
+        href={androidApp.href}
+        download
+        onClick={onItemClick}
+        className="flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] font-medium text-ink-muted transition-colors hover:bg-surface-raised hover:text-ink"
+      >
+        <Download size={16} strokeWidth={1.9} />
+        Android app
+      </a>
 
       {isAdmin && (
         <div className="mt-5 border-t border-border pt-4">

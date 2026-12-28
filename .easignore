@@ -1,0 +1,11 @@
+# EAS uploads from the repository root. Send only the mobile app, never the website or any key files.
+/*
+!/mobile
+/mobile/node_modules
+/mobile/.expo
+/mobile/dist
+/mobile/android
+/mobile/ios
+.env*
+*adminsdk*.json
+*.log

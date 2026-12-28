@@ -4,6 +4,7 @@ import {
   BadgeCheck,
   Briefcase,
   CheckCircle2,
+  Download,
   FileEdit,
   Fingerprint,
   GraduationCap,
@@ -21,6 +22,7 @@ import { Navbar } from "@/components/marketing/Navbar";
 import { Footer } from "@/components/marketing/Footer";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { androidApp } from "@/lib/android-app";
 
 const serviceCategories = [
   {
@@ -106,6 +108,12 @@ const steps = [
   },
 ];
 
+const installSteps = [
+  "Tap the download button on your Android phone.",
+  "Open the file. If Android asks, allow your browser to install apps.",
+  "Open Tennet and log in with the account you use here.",
+];
+
 const pricingGroups = [
   {
     group: "Identity & Verification",
@@ -162,13 +170,17 @@ export default function Home() {
                 CAC company filings, bill payments, and exam PINs — with prepaid wallet
                 billing and zero guesswork.
               </p>
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Button as={Link} href="/signup" size="lg">
                   Create free account
                   <ArrowRight size={16} />
                 </Button>
                 <Button as={Link} href="/dashboard" variant="secondary" size="lg">
                   View live demo
+                </Button>
+                <Button as="a" href={androidApp.href} download variant="secondary" size="lg">
+                  <Download size={16} />
+                  Download Android app
                 </Button>
               </div>
               <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border pt-8 text-[13px] text-ink-faint">
@@ -391,6 +403,35 @@ export default function Home() {
                 <ArrowRight size={16} />
               </Button>
             </div>
+          </div>
+        </section>
+
+        {/* Android app */}
+        <section id="app" className="scroll-mt-16 border-t border-border bg-surface-raised/40 px-6 py-24">
+          <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-2 lg:items-center">
+            <div>
+              <h2 className="font-display text-[32px] leading-tight tracking-tight text-ink">
+                Take Tennet with you
+              </h2>
+              <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-ink-muted">
+                Every service and the same wallet, in an app made for your phone.
+              </p>
+              <Button as="a" href={androidApp.href} download size="lg" className="mt-8 w-full sm:w-auto">
+                <Download size={16} />
+                Download for Android
+              </Button>
+              <p className="mt-3 text-[13px] text-ink-faint">
+                Version {androidApp.version}, {androidApp.size}. Android phones only.
+              </p>
+            </div>
+            <ol className="divide-y divide-border rounded-2xl border border-border bg-surface px-6">
+              {installSteps.map((step, i) => (
+                <li key={step} className="flex items-start gap-4 py-5">
+                  <span className="font-mono text-[14px] font-bold leading-relaxed text-accent">{i + 1}</span>
+                  <span className="text-[14px] leading-relaxed text-ink">{step}</span>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
