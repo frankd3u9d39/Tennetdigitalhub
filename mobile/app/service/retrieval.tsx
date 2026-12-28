@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Stack, useLocalSearchParams } from "expo-router";
-import { Image, ScrollView, Text, View } from "react-native";
+import { Image, ScrollView, View } from "react-native";
 import { api } from "@/lib/api";
 import { formatNaira } from "@/lib/format";
 import { theme } from "@/lib/theme";
-import { Button, Card, Field, Input } from "@/components/ui";
+import { Button, Card, Field, Input, ServiceHero, Text } from "@/components/ui";
 import { Consent, Detail } from "./lookup";
 
 type RType = "nin_phone" | "bvn_phone" | "nin_tracking";
@@ -55,11 +55,8 @@ export default function Retrieval() {
     <>
       <Stack.Screen options={{ title: cfg.title }} />
       <ScrollView contentContainerStyle={{ padding: 18, gap: 16 }} keyboardShouldPersistTaps="handled">
+        <ServiceHero id={type === "bvn_phone" ? "bvn-phone" : type === "nin_tracking" ? "nin-tracking" : "nin-phone"} />
         <Card style={{ gap: 16 }}>
-          <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-            <Text style={{ fontSize: 12, color: theme.inkFaint }}>COST</Text>
-            <Text style={{ fontSize: 14, color: theme.ink, fontWeight: "600" }}>{formatNaira(cfg.price)}</Text>
-          </View>
           <Field label={cfg.label}>
             <Input
               value={query}
@@ -72,17 +69,17 @@ export default function Retrieval() {
           <Consent type={idKind} on={consent} toggle={() => setConsent((c) => !c)} />
           {error ? <Text style={{ color: theme.danger, fontSize: 13 }}>{error}</Text> : null}
           <Button label={`Search for ${formatNaira(cfg.price)}`} onPress={submit} loading={busy} />
-          <Text style={{ fontSize: 11.5, color: theme.inkFaint }}>If no record is found, you are not charged.</Text>
+          <Text style={{ fontSize: 12.5, lineHeight: 18, color: theme.inkFaint }}>If no record is found, you are not charged.</Text>
         </Card>
 
         {result?.data ? (
-          <Card style={{ gap: 14, borderColor: theme.accent }}>
+          <Card style={{ gap: 14, borderWidth: 1.5, borderColor: theme.accent }}>
             <View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
               {photo ? (
-                <Image source={{ uri: photo.startsWith("data:") ? photo : `data:image/jpeg;base64,${photo}` }} style={{ width: 70, height: 70, borderRadius: 10, backgroundColor: theme.surfaceRaised }} />
+                <Image source={{ uri: photo.startsWith("data:") ? photo : `data:image/jpeg;base64,${photo}` }} style={{ width: 76, height: 76, borderRadius: 20, backgroundColor: theme.surfaceRaised }} />
               ) : null}
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 11, color: theme.success, fontWeight: "700" }}>MATCH FOUND</Text>
+                <Text style={{ fontSize: 13, color: theme.success, fontWeight: "500" }}>Match found</Text>
                 <Text style={{ fontSize: 17, fontWeight: "700", color: theme.ink }}>{name || "—"}</Text>
               </View>
             </View>
@@ -92,7 +89,7 @@ export default function Retrieval() {
             <Detail label="Date of birth" value={String(d.birthdate || d.dob || "—")} />
             <Detail label="Gender" value={String(d.gender || "—")} />
             <Detail label="Reference" value={String(result.reference || "—")} />
-            <Text style={{ fontSize: 11.5, color: theme.inkFaint }}>This is personal data. Don&apos;t share it beyond what the person agreed to.</Text>
+            <Text style={{ fontSize: 12.5, lineHeight: 18, color: theme.inkFaint }}>This is personal data. Don&apos;t share it beyond what the person agreed to.</Text>
           </Card>
         ) : null}
       </ScrollView>

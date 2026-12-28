@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Stack } from "expo-router";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
 import { formatNaira } from "@/lib/format";
 import { theme } from "@/lib/theme";
-import { Button, Card, Field, Input } from "@/components/ui";
+import { Button, Card, Field, Input, ServiceHero, OptionRow, Text } from "@/components/ui";
 import { NetworkChips, useNetworks, type NetworkOption } from "@/components/bills";
 
 interface Plan { code: string; name: string; priceNaira: number }
@@ -64,6 +64,7 @@ export default function Cable() {
     <>
       <Stack.Screen options={{ title: "Pay cable TV" }} />
       <ScrollView contentContainerStyle={{ padding: 18, gap: 16 }} keyboardShouldPersistTaps="handled">
+        <ServiceHero id="cable" />
         <Card style={{ gap: 16 }}>
           <Field label="TV provider">
             <NetworkChips options={options} loading={loading} selected={net?.network ?? ""} onSelect={(o) => { setNet(o); setCustomer(""); setPlans([]); setPlan(null); }} />
@@ -87,10 +88,7 @@ export default function Cable() {
                   {plans.map((p) => {
                     const on = plan?.code === p.code;
                     return (
-                      <Pressable key={p.code} onPress={() => setPlan(p)} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: 12, borderRadius: 12, borderWidth: 1, borderColor: on ? theme.accent : theme.border, backgroundColor: on ? theme.accentSoft : theme.surfaceRaised }}>
-                        <Text style={{ color: theme.ink, fontSize: 13.5, flex: 1 }}>{p.name}</Text>
-                        <Text style={{ color: theme.accent, fontSize: 13.5, fontWeight: "700" }}>{formatNaira(p.priceNaira)}</Text>
-                      </Pressable>
+                      <OptionRow key={p.code} label={p.name} price={p.priceNaira} on={on} onPress={() => setPlan(p)} />
                     );
                   })}
                 </View>

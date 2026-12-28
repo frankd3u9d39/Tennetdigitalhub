@@ -1,4 +1,5 @@
-import { View, Text } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/Text";
 import Svg, { Defs, LinearGradient, Stop, Path } from "react-native-svg";
 import { theme } from "@/lib/theme";
 
@@ -21,10 +22,10 @@ export function Logo({ size = 32, wordSize = 22 }: { size?: number; wordSize?: n
         <Path d="M18.5 39V27.5L38 8V19.5L18.5 39Z" fill="url(#tennetGold)" />
       </Svg>
       <Text style={{ fontSize: wordSize, fontWeight: "800", letterSpacing: -0.5 }}>
-        <Text style={{ color: theme.ink }}>TEN</Text>
-        <Text style={{ color: theme.accent }}>N</Text>
-        <Text style={{ color: theme.ink }}>E</Text>
-        <Text style={{ color: theme.accent }}>T</Text>
+        <Text style={{ fontWeight: "800", color: theme.ink }}>TEN</Text>
+        <Text style={{ fontWeight: "800", color: "#9a6a14" }}>N</Text>
+        <Text style={{ fontWeight: "800", color: theme.ink }}>E</Text>
+        <Text style={{ fontWeight: "800", color: "#9a6a14" }}>T</Text>
       </Text>
     </View>
   );

@@ -1,8 +1,8 @@
 import { Redirect, Tabs } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, View } from "react-native";
 import { useAuth } from "@/lib/auth";
 import { theme } from "@/lib/theme";
+import { TabBar } from "@/components/TabBar";
 
 export default function TabsLayout() {
   const { session, loading } = useAuth();
@@ -10,50 +10,19 @@ export default function TabsLayout() {
   if (loading) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: theme.canvas }}>
-        <ActivityIndicator color={theme.accent} size="large" />
+        <ActivityIndicator color={theme.ink} size="large" />
       </View>
     );
   }
   if (!session) return <Redirect href="/(auth)/login" />;
 
   return (
-    <Tabs
-      sceneContainerStyle={{ backgroundColor: theme.canvas }}
-      screenOptions={{
-        headerShown: false,
-        sceneStyle: { backgroundColor: theme.canvas },
-        tabBarActiveTintColor: theme.accent,
-        tabBarInactiveTintColor: theme.inkFaint,
-        tabBarStyle: {
-          backgroundColor: theme.surface,
-          borderTopColor: theme.border,
-          height: 62,
-          paddingBottom: 8,
-          paddingTop: 8,
-        },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: "500" },
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{ title: "Home", tabBarIcon: ({ color, size }) => <Ionicons name="grid-outline" size={size} color={color} /> }}
-      />
-      <Tabs.Screen
-        name="wallet"
-        options={{ title: "Wallet", tabBarIcon: ({ color, size }) => <Ionicons name="wallet-outline" size={size} color={color} /> }}
-      />
-      <Tabs.Screen
-        name="verify"
-        options={{ title: "Verify", tabBarIcon: ({ color, size }) => <Ionicons name="finger-print-outline" size={size} color={color} /> }}
-      />
-      <Tabs.Screen
-        name="bills"
-        options={{ title: "Bills", tabBarIcon: ({ color, size }) => <Ionicons name="receipt-outline" size={size} color={color} /> }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{ title: "Settings", tabBarIcon: ({ color, size }) => <Ionicons name="settings-outline" size={size} color={color} /> }}
-      />
+    <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: theme.canvas } }}>
+      <Tabs.Screen name="index" options={{ title: "Home" }} />
+      <Tabs.Screen name="wallet" options={{ title: "Wallet" }} />
+      <Tabs.Screen name="verify" options={{ title: "Verify" }} />
+      <Tabs.Screen name="bills" options={{ title: "Bills" }} />
+      <Tabs.Screen name="settings" options={{ title: "Profile" }} />
     </Tabs>
   );
 }

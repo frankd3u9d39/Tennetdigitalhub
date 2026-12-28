@@ -1,17 +1,33 @@
-import { Stack } from "expo-router";
+import { router, Stack } from "expo-router";
+import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { IconButton } from "@/components/ui";
 import { theme } from "@/lib/theme";
 
-// Individual service flows open as pushed screens with a back header, over the tabs.
+// Opened straight from a link there is nothing to go back to, so fall back to Home.
+const goBack = () => (router.canGoBack() ? router.back() : router.replace("/(tabs)"));
+
+// Service flows open over the tabs. Each screen shows its own heading, so the bar only holds the back button.
 export default function ServiceLayout() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: theme.surface },
-        headerTintColor: theme.ink,
-        headerTitleStyle: { fontWeight: "600", fontSize: 16 },
-        headerShadowVisible: false,
-        contentStyle: { backgroundColor: theme.canvas },
+        header: () => (
+          <View style={{ backgroundColor: theme.canvas }}>
+            <HeaderBar />
+          </View>
+        ),
+        contentStyle: { backgroundColor: theme.canvas, width: "100%", maxWidth: 560, alignSelf: "center" },
       }}
     />
+  );
+}
+
+function HeaderBar() {
+  const { top } = useSafeAreaInsets();
+  return (
+    <View style={{ paddingTop: top + 10, paddingHorizontal: 18, width: "100%", maxWidth: 560, alignSelf: "center" }}>
+      <IconButton icon="arrow-back" label="Go back" onPress={goBack} />
+    </View>
   );
 }

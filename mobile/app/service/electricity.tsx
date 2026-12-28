@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Stack } from "expo-router";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
 import { formatNaira } from "@/lib/format";
 import { theme } from "@/lib/theme";
-import { Button, Card, Field, Input } from "@/components/ui";
+import { Button, Card, Field, Input, ServiceHero, Text } from "@/components/ui";
 import { NetworkChips, useNetworks, type NetworkOption } from "@/components/bills";
 
 export default function Electricity() {
@@ -63,6 +63,7 @@ export default function Electricity() {
     <>
       <Stack.Screen options={{ title: "Pay electricity" }} />
       <ScrollView contentContainerStyle={{ padding: 18, gap: 16 }} keyboardShouldPersistTaps="handled">
+        <ServiceHero id="electricity" />
         <Card style={{ gap: 16 }}>
           <Field label="Disco">
             <NetworkChips options={options} loading={loading} selected={net?.network ?? ""} onSelect={(o) => { setNet(o); setCustomer(""); }} />

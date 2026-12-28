@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { Link, Redirect, router } from "expo-router";
 import { useAuth } from "@/lib/auth";
 import { theme } from "@/lib/theme";
-import { Logo } from "@/components/Logo";
+import { fonts } from "@/components/Text";
+import { AuthHero } from "@/components/AuthHero";
 import { GoogleButton, OrDivider } from "@/components/GoogleButton";
-import { Button, Field, Input } from "@/components/ui";
+import { Button, Field, Input, Text } from "@/components/ui";
 
 export default function Login() {
   const { session, signIn } = useAuth();
@@ -34,16 +35,13 @@ export default function Login() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 24, gap: 22 }}>
-        <View style={{ gap: 10 }}>
-          <Logo size={40} wordSize={28} />
-          <Text style={{ fontSize: 14, color: theme.inkMuted }}>Sign in to your verification console.</Text>
-        </View>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: theme.canvas }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 18, paddingVertical: 48, gap: 22, width: "100%", maxWidth: 480, alignSelf: "center" }}>
+        <AuthHero title="Welcome back" text="Sign in to verify, fund and pay from one wallet." />
 
         <View style={{ gap: 16 }}>
           <Field label="Email">
-            <Input
+            <Input style={{ backgroundColor: theme.surface }}
               value={email}
               onChangeText={setEmail}
               placeholder="you@example.com"
@@ -53,7 +51,7 @@ export default function Login() {
             />
           </Field>
           <Field label="Password">
-            <Input value={password} onChangeText={setPassword} placeholder="••••••••" secureTextEntry autoComplete="password" />
+            <Input style={{ backgroundColor: theme.surface }} value={password} onChangeText={setPassword} placeholder="••••••••" secureTextEntry autoComplete="password" />
           </Field>
 
           {error ? <Text style={{ color: theme.danger, fontSize: 13 }}>{error}</Text> : null}
@@ -65,7 +63,7 @@ export default function Login() {
 
         <View style={{ flexDirection: "row", justifyContent: "center", gap: 6 }}>
           <Text style={{ color: theme.inkMuted, fontSize: 13.5 }}>New here?</Text>
-          <Link href="/(auth)/signup" style={{ color: theme.accent, fontSize: 13.5, fontWeight: "600" }}>
+          <Link href="/(auth)/signup" style={{ color: theme.accent, fontSize: 13.5, fontFamily: fonts.semibold }}>
             Create an account
           </Link>
         </View>

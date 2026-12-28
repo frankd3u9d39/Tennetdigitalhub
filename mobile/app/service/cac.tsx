@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { Stack } from "expo-router";
-import { Image, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Image, Platform, Pressable, ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { CONFIG } from "@/lib/config";
+import { formatNaira } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
 import { theme } from "@/lib/theme";
-import { Button, Card, Field, Input } from "@/components/ui";
+import { Button, Card, Field, Input, ServiceHero, OptionRow, Text } from "@/components/ui";
 
-const TYPES: { key: "business_name" | "company_1m" | "ngo"; label: string }[] = [
-  { key: "business_name", label: "Business name" },
-  { key: "company_1m", label: "Company (₦1M)" },
-  { key: "ngo", label: "NGO" },
+// Prices match CAC_PRICING on the server, which is what actually gets charged.
+const TYPES: { key: "business_name" | "company_1m" | "ngo"; label: string; price: number }[] = [
+  { key: "business_name", label: "Business name", price: 18000 },
+  { key: "company_1m", label: "Company (₦1M shares)", price: 45000 },
+  { key: "ngo", label: "NGO or trustees", price: 85000 },
 ];
 
 export default function Cac() {
@@ -21,6 +23,8 @@ export default function Cac() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
+
+  const price = TYPES.find((t) => t.key === type)!.price;
 
   const pick = async () => {
     const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, quality: 0.8 });
@@ -65,15 +69,14 @@ export default function Cac() {
     <>
       <Stack.Screen options={{ title: "CAC registration" }} />
       <ScrollView contentContainerStyle={{ padding: 18, gap: 16 }} keyboardShouldPersistTaps="handled">
+        <ServiceHero id="cac" price={price} />
         <Card style={{ gap: 16 }}>
           <Field label="Registration type">
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            <View style={{ gap: 8 }}>
               {TYPES.map((t) => {
                 const on = type === t.key;
                 return (
-                  <Pressable key={t.key} onPress={() => setType(t.key)} style={{ paddingVertical: 9, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: on ? theme.accent : theme.border, backgroundColor: on ? theme.accentSoft : theme.surfaceRaised }}>
-                    <Text style={{ color: on ? theme.accent : theme.ink, fontSize: 13, fontWeight: "600" }}>{t.label}</Text>
-                  </Pressable>
+                  <OptionRow key={t.key} label={t.label} price={t.price} on={on} onPress={() => setType(t.key)} />
                 );
               })}
             </View>
@@ -82,7 +85,7 @@ export default function Cac() {
           <Field label="Owner's full name"><Input value={owner} onChangeText={setOwner} placeholder="e.g. Ibeh Promise" /></Field>
 
           <Field label="Passport photograph">
-            <Pressable onPress={pick} style={{ borderRadius: 12, borderWidth: 1, borderStyle: "dashed", borderColor: theme.border, backgroundColor: theme.surfaceRaised, padding: 16, alignItems: "center", gap: 8 }}>
+            <Pressable onPress={pick} accessibilityRole="button" style={{ borderRadius: 18, borderWidth: 1.5, borderStyle: "dashed", borderColor: theme.border, backgroundColor: theme.surfaceRaised, padding: 16, alignItems: "center", gap: 8 }}>
               {image ? (
                 <Image source={{ uri: image.uri }} style={{ width: 90, height: 110, borderRadius: 8 }} />
               ) : (
@@ -99,8 +102,8 @@ export default function Cac() {
               <Text style={{ flex: 1, color: theme.success, fontSize: 13 }}>{done}</Text>
             </View>
           ) : null}
-          <Button label="Submit registration" onPress={submit} loading={busy} />
-          <Text style={{ fontSize: 11.5, color: theme.inkFaint }}>CAC registration is processed with the Corporate Affairs Commission and takes a few business days.</Text>
+          <Button label={`Submit for ${formatNaira(price)}`} onPress={submit} loading={busy} />
+          <Text style={{ fontSize: 12.5, lineHeight: 18, color: theme.inkFaint }}>CAC registration is processed with the Corporate Affairs Commission and takes a few business days. If it can&apos;t be submitted, your wallet is refunded.</Text>
         </Card>
       </ScrollView>
     </>

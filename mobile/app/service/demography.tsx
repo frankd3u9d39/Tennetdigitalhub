@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Stack } from "expo-router";
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, View } from "react-native";
 import { api } from "@/lib/api";
 import { formatNaira } from "@/lib/format";
 import { theme } from "@/lib/theme";
-import { Button, Card, Field, Input } from "@/components/ui";
+import { Button, Card, Field, Input, ServiceHero, Chip, Text } from "@/components/ui";
 import { Consent, Detail } from "./lookup";
 
 const PRICE = 400;
@@ -47,19 +47,14 @@ export default function Demography() {
     <>
       <Stack.Screen options={{ title: "NIN demography search" }} />
       <ScrollView contentContainerStyle={{ padding: 18, gap: 16 }} keyboardShouldPersistTaps="handled">
+        <ServiceHero id="nin-demography" />
         <Card style={{ gap: 14 }}>
-          <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-            <Text style={{ fontSize: 12, color: theme.inkFaint }}>COST</Text>
-            <Text style={{ fontSize: 14, color: theme.ink, fontWeight: "600" }}>{formatNaira(PRICE)}</Text>
-          </View>
           <Field label="First name"><Input value={firstname} onChangeText={setFirstname} placeholder="e.g. JOHN" autoCapitalize="characters" /></Field>
           <Field label="Surname"><Input value={lastname} onChangeText={setLastname} placeholder="e.g. ADEBAYO" autoCapitalize="characters" /></Field>
           <Field label="Gender">
             <View style={{ flexDirection: "row", gap: 10 }}>
               {(["male", "female"] as const).map((g) => (
-                <Pressable key={g} onPress={() => setGender(g)} style={{ flex: 1, height: 46, borderRadius: 12, borderWidth: 1, borderColor: gender === g ? theme.accent : theme.border, backgroundColor: gender === g ? theme.accentSoft : theme.surfaceRaised, alignItems: "center", justifyContent: "center" }}>
-                  <Text style={{ color: gender === g ? theme.accent : theme.inkMuted, fontWeight: "600", textTransform: "capitalize" }}>{g}</Text>
-                </Pressable>
+                <Chip key={g} grow label={g === "male" ? "Male" : "Female"} on={gender === g} onPress={() => setGender(g)} />
               ))}
             </View>
           </Field>
@@ -67,15 +62,15 @@ export default function Demography() {
           <Consent type="NIN" on={consent} toggle={() => setConsent((c) => !c)} />
           {error ? <Text style={{ color: theme.danger, fontSize: 13 }}>{error}</Text> : null}
           <Button label={`Search for ${formatNaira(PRICE)}`} onPress={submit} loading={busy} />
-          <Text style={{ fontSize: 11.5, color: theme.inkFaint }}>If no record is found, you are not charged.</Text>
+          <Text style={{ fontSize: 12.5, lineHeight: 18, color: theme.inkFaint }}>If no record is found, you are not charged.</Text>
         </Card>
 
         {result?.data ? (
-          <Card style={{ gap: 14, borderColor: theme.accent }}>
+          <Card style={{ gap: 14, borderWidth: 1.5, borderColor: theme.accent }}>
             <View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
-              {photo ? <Image source={{ uri: photo.startsWith("data:") ? photo : `data:image/jpeg;base64,${photo}` }} style={{ width: 70, height: 70, borderRadius: 10, backgroundColor: theme.surfaceRaised }} /> : null}
+              {photo ? <Image source={{ uri: photo.startsWith("data:") ? photo : `data:image/jpeg;base64,${photo}` }} style={{ width: 76, height: 76, borderRadius: 20, backgroundColor: theme.surfaceRaised }} /> : null}
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 11, color: theme.success, fontWeight: "700" }}>MATCH FOUND</Text>
+                <Text style={{ fontSize: 13, color: theme.success, fontWeight: "500" }}>Match found</Text>
                 <Text style={{ fontSize: 17, fontWeight: "700", color: theme.ink }}>{name || "—"}</Text>
               </View>
             </View>

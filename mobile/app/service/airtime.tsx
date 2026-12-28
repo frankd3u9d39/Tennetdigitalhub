@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Stack } from "expo-router";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
 import { formatNaira } from "@/lib/format";
 import { theme } from "@/lib/theme";
-import { Button, Card, Field, Input } from "@/components/ui";
+import { Button, Card, Field, Input, ServiceHero, Chip, Text } from "@/components/ui";
 import { NetworkChips, useNetworks, type NetworkOption } from "@/components/bills";
 
 const PRESETS = ["100", "200", "500", "1000"];
@@ -45,6 +45,7 @@ export default function Airtime() {
     <>
       <Stack.Screen options={{ title: "Buy airtime" }} />
       <ScrollView contentContainerStyle={{ padding: 18, gap: 16 }} keyboardShouldPersistTaps="handled">
+        <ServiceHero id="airtime" />
         <Card style={{ gap: 16 }}>
           <Field label="Network">
             <NetworkChips options={options} loading={loading} selected={net?.network ?? ""} onSelect={setNet} />
@@ -58,7 +59,7 @@ export default function Airtime() {
           </Field>
           <View style={{ flexDirection: "row", gap: 8 }}>
             {PRESETS.map((p) => (
-              <Button key={p} label={`₦${p}`} variant="secondary" onPress={() => setAmount(p)} />
+              <Chip key={p} grow label={formatNaira(Number(p))} on={amount === p} onPress={() => setAmount(p)} />
             ))}
           </View>
           {error ? <Text style={{ color: theme.danger, fontSize: 13 }}>{error}</Text> : null}

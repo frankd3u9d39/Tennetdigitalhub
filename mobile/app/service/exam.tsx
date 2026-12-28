@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Stack } from "expo-router";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
 import { formatNaira } from "@/lib/format";
 import { theme } from "@/lib/theme";
-import { Button, Card, Field } from "@/components/ui";
+import { Button, Card, Field, ServiceHero, OptionRow, Text } from "@/components/ui";
 
 const EXAMS = [
   { id: 1, name: "WAEC Result Checker PIN", price: 3900 },
@@ -42,16 +42,14 @@ export default function Exam() {
     <>
       <Stack.Screen options={{ title: "Exam PINs" }} />
       <ScrollView contentContainerStyle={{ padding: 18, gap: 16 }}>
+        <ServiceHero id="exam" />
         <Card style={{ gap: 16 }}>
           <Field label="Exam PIN">
             <View style={{ gap: 8 }}>
               {EXAMS.map((e) => {
                 const on = provider === e.id;
                 return (
-                  <Pressable key={e.id} onPress={() => setProvider(e.id)} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: 14, borderRadius: 12, borderWidth: 1, borderColor: on ? theme.accent : theme.border, backgroundColor: on ? theme.accentSoft : theme.surfaceRaised }}>
-                    <Text style={{ color: theme.ink, fontSize: 14, flex: 1 }}>{e.name}</Text>
-                    <Text style={{ color: theme.accent, fontSize: 13.5, fontWeight: "700" }}>{formatNaira(e.price)}</Text>
-                  </Pressable>
+                  <OptionRow key={e.id} label={e.name} price={e.price} on={on} onPress={() => setProvider(e.id)} />
                 );
               })}
             </View>
@@ -59,9 +57,9 @@ export default function Exam() {
 
           <Field label="Quantity">
             <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
-              <Pressable onPress={() => setQty((q) => Math.max(1, q - 1))} style={stepBtn}><Ionicons name="remove" size={18} color={theme.ink} /></Pressable>
+              <Pressable onPress={() => setQty((q) => Math.max(1, q - 1))} accessibilityRole="button" accessibilityLabel="Fewer" style={stepBtn}><Ionicons name="remove" size={18} color={theme.ink} /></Pressable>
               <Text style={{ fontSize: 18, fontWeight: "700", color: theme.ink, minWidth: 28, textAlign: "center" }}>{qty}</Text>
-              <Pressable onPress={() => setQty((q) => Math.min(10, q + 1))} style={stepBtn}><Ionicons name="add" size={18} color={theme.ink} /></Pressable>
+              <Pressable onPress={() => setQty((q) => Math.min(10, q + 1))} accessibilityRole="button" accessibilityLabel="More" style={stepBtn}><Ionicons name="add" size={18} color={theme.ink} /></Pressable>
             </View>
           </Field>
 
@@ -74,18 +72,18 @@ export default function Exam() {
 
           {error ? <Text style={{ color: theme.danger, fontSize: 13 }}>{error}</Text> : null}
           <Button label={sel ? `Buy for ${formatNaira(total)}` : "Buy exam PIN"} onPress={submit} loading={busy} disabled={!sel} />
-          <Text style={{ fontSize: 11.5, color: theme.inkFaint }}>If the PIN can&apos;t be issued, your wallet is refunded.</Text>
+          <Text style={{ fontSize: 12.5, lineHeight: 18, color: theme.inkFaint }}>If the PIN can&apos;t be issued, your wallet is refunded.</Text>
         </Card>
 
         {result ? (
-          <Card style={{ gap: 8, borderColor: theme.accent }}>
+          <Card style={{ gap: 8, borderWidth: 1.5, borderColor: theme.accent }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <Ionicons name="checkmark-circle" size={18} color={theme.success} />
               <Text style={{ color: theme.ink, fontSize: 14, fontWeight: "600" }}>Purchase successful</Text>
             </View>
             {result.pin ? (
               <View style={{ backgroundColor: theme.surfaceRaised, borderRadius: 10, padding: 12 }}>
-                <Text style={{ color: theme.inkFaint, fontSize: 11.5 }}>PIN</Text>
+                <Text style={{ color: theme.inkFaint, fontSize: 12.5, lineHeight: 18 }}>PIN</Text>
                 <Text selectable style={{ color: theme.ink, fontSize: 18, fontWeight: "700", letterSpacing: 1 }}>{result.pin}</Text>
               </View>
             ) : null}
@@ -97,4 +95,4 @@ export default function Exam() {
   );
 }
 
-const stepBtn = { width: 42, height: 42, borderRadius: 10, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surfaceRaised, alignItems: "center" as const, justifyContent: "center" as const };
+const stepBtn = { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface, alignItems: "center" as const, justifyContent: "center" as const };

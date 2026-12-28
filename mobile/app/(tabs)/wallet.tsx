@@ -1,19 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
-import { useFocusEffect } from "expo-router";
-import { Modal, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { Modal, Pressable, ScrollView, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import * as WebBrowser from "expo-web-browser";
 import { api, type AccountSnapshot } from "@/lib/api";
 import { formatNaira } from "@/lib/format";
 import { theme } from "@/lib/theme";
-import { Button, Card, Field, Input } from "@/components/ui";
+import { BalanceArt } from "@/components/Shapes";
+import { Button, Card, Field, Input, Block, Chip, PageTitle, TabScreen, Text } from "@/components/ui";
 
 interface Bank { name: string; code: string }
 
 export default function Wallet() {
   const [snapshot, setSnapshot] = useState<AccountSnapshot | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
-  const [tab, setTab] = useState<"fund" | "withdraw">("fund");
+  const { tab: wanted } = useLocalSearchParams<{ tab?: string }>();
+  // The side shown lives in the URL, so Home can link straight to either one.
+  const tab = wanted === "withdraw" ? "withdraw" : "fund";
+  const setTab = (next: "fund" | "withdraw") => router.setParams({ tab: next });
 
   // Fund
   const [amount, setAmount] = useState("");
@@ -109,23 +112,21 @@ export default function Wallet() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.canvas }} edges={["top"]}>
-      <ScrollView
-        contentContainerStyle={{ padding: 18, gap: 16 }}
-        keyboardShouldPersistTaps="handled"
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={theme.accent} />}
-      >
-        <Card style={{ backgroundColor: theme.surfaceRaised }}>
-          <Text style={{ fontSize: 12, color: theme.inkFaint, textTransform: "uppercase", letterSpacing: 1 }}>Wallet balance</Text>
-          <Text style={{ fontSize: 34, fontWeight: "700", color: theme.ink, marginTop: 4 }}>{formatNaira(balance)}</Text>
-        </Card>
+    <>
+      <TabScreen onRefresh={load}>
+        <PageTitle title="Wallet" />
 
-        <View style={{ flexDirection: "row", backgroundColor: theme.surface, borderRadius: theme.radius, borderWidth: 1, borderColor: theme.border, padding: 4 }}>
-          {(["fund", "withdraw"] as const).map((t) => (
-            <Pressable key={t} onPress={() => setTab(t)} style={{ flex: 1, paddingVertical: 10, borderRadius: theme.radius - 4, alignItems: "center", backgroundColor: tab === t ? theme.accent : "transparent" }}>
-              <Text style={{ fontWeight: "600", fontSize: 14, color: tab === t ? theme.accentInk : theme.inkMuted }}>{t === "fund" ? "Fund wallet" : "Withdraw"}</Text>
-            </Pressable>
-          ))}
+        <Block tone="sky" style={{ minHeight: 150, justifyContent: "flex-end" }}>
+          <View pointerEvents="none" style={{ position: "absolute", right: 4, top: 14 }}>
+            <BalanceArt size={122} />
+          </View>
+          <Text style={{ fontSize: 14, color: theme.ink }}>Available balance</Text>
+          <Text style={{ fontSize: 34, lineHeight: 44, letterSpacing: -1, fontWeight: "600", color: theme.ink }}>{snapshot ? formatNaira(balance) : "—"}</Text>
+        </Block>
+
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <Chip grow label="Fund wallet" on={tab === "fund"} onPress={() => setTab("fund")} />
+          <Chip grow label="Withdraw" on={tab === "withdraw"} onPress={() => setTab("withdraw")} />
         </View>
 
         {tab === "fund" ? (
@@ -135,7 +136,7 @@ export default function Wallet() {
             </Field>
             {fundMsg ? <Text style={{ color: theme.inkMuted, fontSize: 13 }}>{fundMsg}</Text> : null}
             <Button label="Fund with Paystack" onPress={fund} loading={funding} />
-            <Text style={{ fontSize: 11.5, color: theme.inkFaint }}>You'll be taken to Paystack to pay securely. Your balance updates when the payment is confirmed.</Text>
+            <Text style={{ fontSize: 12.5, lineHeight: 18, color: theme.inkFaint }}>You'll be taken to Paystack to pay securely. Your balance updates when the payment is confirmed.</Text>
           </Card>
         ) : (
           <Card style={{ gap: 16 }}>
@@ -143,8 +144,9 @@ export default function Wallet() {
               <Input value={wAmount} onChangeText={(v) => setWAmount(v.replace(/\D/g, ""))} placeholder="e.g. 5000" keyboardType="number-pad" />
             </Field>
             <Field label="Destination bank">
-              <Pressable onPress={() => setBankPicker(true)} style={{ height: 50, borderRadius: theme.radius, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surfaceRaised, justifyContent: "center", paddingHorizontal: 14 }}>
+              <Pressable onPress={() => setBankPicker(true)} accessibilityRole="button" style={{ height: 54, borderRadius: theme.radius, backgroundColor: theme.surfaceRaised, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16 }}>
                 <Text style={{ color: bank ? theme.ink : theme.inkFaint, fontSize: 15 }}>{bank ? bank.name : "Select a bank"}</Text>
+                <Ionicons name="chevron-down" size={18} color={theme.inkMuted} />
               </Pressable>
             </Field>
             <Field label="10-digit account number">
@@ -157,21 +159,21 @@ export default function Wallet() {
             <Button label="Withdraw" onPress={withdraw} loading={withdrawing} disabled={!acctName} />
           </Card>
         )}
-      </ScrollView>
+      </TabScreen>
 
       <Modal visible={bankPicker} animationType="slide" transparent onRequestClose={() => setBankPicker(false)}>
-        <Pressable style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.6)" }} onPress={() => setBankPicker(false)} />
-        <View style={{ maxHeight: "70%", backgroundColor: theme.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderTopWidth: 1, borderColor: theme.border }}>
-          <Text style={{ padding: 16, fontSize: 16, fontWeight: "600", color: theme.ink }}>Select bank</Text>
+        <Pressable style={{ flex: 1, backgroundColor: "rgba(14,15,26,0.45)" }} onPress={() => setBankPicker(false)} />
+        <View style={{ maxHeight: "70%", backgroundColor: theme.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 8 }}>
+          <Text style={{ padding: 18, fontSize: 20, fontWeight: "500", color: theme.ink }}>Select bank</Text>
           <ScrollView>
             {banks.map((b) => (
-              <Pressable key={b.code} onPress={() => { setBank(b); setBankPicker(false); }} style={{ paddingHorizontal: 16, paddingVertical: 14, borderTopWidth: 1, borderTopColor: theme.border }}>
+              <Pressable key={b.code} accessibilityRole="button" onPress={() => { setBank(b); setBankPicker(false); }} style={{ paddingHorizontal: 18, paddingVertical: 16, borderTopWidth: 1, borderTopColor: theme.border }}>
                 <Text style={{ color: theme.ink, fontSize: 14.5 }}>{b.name}</Text>
               </Pressable>
             ))}
           </ScrollView>
         </View>
       </Modal>
-    </SafeAreaView>
+    </>
   );
 }

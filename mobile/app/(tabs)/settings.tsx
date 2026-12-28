@@ -1,13 +1,11 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect, router } from "expo-router";
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Platform, Pressable, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { api, type AccountSnapshot } from "@/lib/api";
-import { formatDate } from "@/lib/format";
 import { useAuth } from "@/lib/auth";
 import { theme } from "@/lib/theme";
-import { Button, Card } from "@/components/ui";
+import { Button, Card, Block, PageTitle, TabScreen, Text } from "@/components/ui";
 
 export default function Settings() {
   const { signOut } = useAuth();
@@ -24,49 +22,63 @@ export default function Settings() {
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
+  const leave = async () => {
+    await signOut();
+    router.replace("/(auth)/login");
+  };
+
   const confirmSignOut = () => {
+    // React Native's Alert does nothing in a browser.
+    if (Platform.OS === "web") {
+      if (window.confirm("Are you sure you want to sign out?")) leave();
+      return;
+    }
     Alert.alert("Sign out", "Are you sure you want to sign out?", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Sign out",
         style: "destructive",
-        onPress: async () => {
-          await signOut();
-          router.replace("/(auth)/login");
-        },
+        onPress: leave,
       },
     ]);
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.canvas }} edges={["top"]}>
-      <ScrollView contentContainerStyle={{ padding: 18, gap: 16 }}>
-        <Text style={{ fontSize: 22, fontWeight: "700", color: theme.ink }}>Settings</Text>
+    <TabScreen onRefresh={load}>
+      <PageTitle title="Profile" />
 
-        <Card style={{ gap: 12 }}>
-          <Row label="Name" value={user?.name ?? "—"} />
-          <Row label="Email" value={user?.email ?? "—"} />
-          <Row label="Account ref" value={user?.reference ?? "—"} />
-          <Row label="Member since" value={user ? formatDate(user.memberSince) : "—"} />
-        </Card>
+      <Block tone="lilac" style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+        <View style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: theme.dark, alignItems: "center", justifyContent: "center" }}>
+          <Text style={{ fontSize: 22, fontWeight: "500", color: theme.onDark }}>{user?.name?.[0]?.toUpperCase() ?? "–"}</Text>
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text numberOfLines={1} style={{ fontSize: 20, letterSpacing: -0.4, fontWeight: "500", color: theme.ink }}>{user?.name ?? "Your account"}</Text>
+          <Text numberOfLines={1} style={{ fontSize: 13.5, color: theme.ink }}>{user?.email ?? ""}</Text>
+        </View>
+      </Block>
 
-        <Pressable
-          onPress={() => router.push("/service/history")}
-          style={({ pressed }) => [
-            { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 14, padding: 16 },
-            pressed && { opacity: 0.85 },
-          ]}
-        >
-          <Ionicons name="time-outline" size={20} color={theme.accent} />
-          <Text style={{ flex: 1, color: theme.ink, fontSize: 14.5 }}>Transaction history</Text>
-          <Ionicons name="chevron-forward" size={16} color={theme.inkFaint} />
-        </Pressable>
+      <Card style={{ gap: 12 }}>
+        <Row label="Account ref" value={user?.reference ?? "—"} />
+        <Row label="Member since" value={user?.memberSince ? new Date(user.memberSince).toLocaleDateString("en-NG", { month: "long", year: "numeric" }) : "—"} />
+      </Card>
 
-        <Button label="Sign out" variant="secondary" onPress={confirmSignOut} />
+      <Pressable
+        onPress={() => router.push("/service/history")}
+        accessibilityRole="button"
+        style={({ pressed }) => [
+          { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: theme.surface, borderRadius: theme.radiusLg, padding: 18 },
+          pressed && { opacity: 0.85 },
+        ]}
+      >
+        <Ionicons name="time-outline" size={22} color={theme.ink} />
+        <Text style={{ flex: 1, color: theme.ink, fontSize: 14.5 }}>Transaction history</Text>
+        <Ionicons name="chevron-forward" size={16} color={theme.inkFaint} />
+      </Pressable>
 
-        <Text style={{ fontSize: 11.5, color: theme.inkFaint, textAlign: "center" }}>Tennet Digital Services · Mobile</Text>
-      </ScrollView>
-    </SafeAreaView>
+      <Button label="Sign out" variant="secondary" onPress={confirmSignOut} />
+
+      <Text style={{ fontSize: 12.5, lineHeight: 18, color: theme.inkFaint, textAlign: "center" }}>Tennet Digital Services · Mobile</Text>
+    </TabScreen>
   );
 }
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
+import { Chip } from "@/components/ui";
 import { api } from "@/lib/api";
 import { theme } from "@/lib/theme";
 
@@ -47,20 +48,7 @@ export function NetworkChips({
       {options.map((o) => {
         const on = selected === o.network;
         return (
-          <Pressable
-            key={o.network}
-            onPress={() => onSelect(o)}
-            style={{
-              paddingVertical: 9,
-              paddingHorizontal: 14,
-              borderRadius: 10,
-              borderWidth: 1,
-              borderColor: on ? theme.accent : theme.border,
-              backgroundColor: on ? theme.accentSoft : theme.surfaceRaised,
-            }}
-          >
-            <Text style={{ color: on ? theme.accent : theme.ink, fontSize: 13.5, fontWeight: "600" }}>{o.label}</Text>
-          </Pressable>
+          <Chip key={o.network} label={o.label} on={on} onPress={() => onSelect(o)} />
         );
       })}
     </View>

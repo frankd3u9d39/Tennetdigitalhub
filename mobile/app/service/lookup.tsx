@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Stack, useLocalSearchParams } from "expo-router";
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { api, type IdentityResult } from "@/lib/api";
 import { formatNaira } from "@/lib/format";
 import { theme } from "@/lib/theme";
-import { Button, Card, Field, Input } from "@/components/ui";
+import { Button, Card, Field, Input, ServiceHero, Text } from "@/components/ui";
 
 export default function Lookup() {
   const { type: raw } = useLocalSearchParams<{ type: string }>();
@@ -36,18 +37,15 @@ export default function Lookup() {
     <>
       <Stack.Screen options={{ title: `${type.toUpperCase()} verification` }} />
       <ScrollView contentContainerStyle={{ padding: 18, gap: 16 }} keyboardShouldPersistTaps="handled">
+        <ServiceHero id={type === "bvn" ? "bvn-lookup" : "nin-lookup"} />
         <Card style={{ gap: 16 }}>
-          <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-            <Text style={{ fontSize: 12, color: theme.inkFaint }}>COST</Text>
-            <Text style={{ fontSize: 14, color: theme.ink, fontWeight: "600" }}>{formatNaira(price)}</Text>
-          </View>
           <Field label={`${type.toUpperCase()} number`}>
             <Input value={number} onChangeText={(v) => setNumber(v.replace(/\D/g, "").slice(0, 11))} placeholder="11-digit number" keyboardType="number-pad" maxLength={11} />
           </Field>
           <Consent type={type.toUpperCase()} on={consent} toggle={() => setConsent((c) => !c)} />
           {error ? <Text style={{ color: theme.danger, fontSize: 13 }}>{error}</Text> : null}
           <Button label={`Verify for ${formatNaira(price)}`} onPress={submit} loading={busy} />
-          <Text style={{ fontSize: 11.5, color: theme.inkFaint }}>If no record is found or the check can&apos;t complete, you are not charged.</Text>
+          <Text style={{ fontSize: 12.5, lineHeight: 18, color: theme.inkFaint }}>If no record is found or the check can&apos;t complete, you are not charged.</Text>
         </Card>
 
         {result ? <ResultCard result={result} /> : null}
@@ -58,11 +56,11 @@ export default function Lookup() {
 
 export function Consent({ type, on, toggle }: { type: string; on: boolean; toggle: () => void }) {
   return (
-    <Pressable onPress={toggle} style={{ flexDirection: "row", gap: 10, alignItems: "flex-start" }}>
-      <View style={{ width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, borderColor: on ? theme.accent : theme.border, backgroundColor: on ? theme.accent : "transparent", alignItems: "center", justifyContent: "center", marginTop: 1 }}>
-        {on ? <Text style={{ color: theme.accentInk, fontSize: 13, fontWeight: "700" }}>✓</Text> : null}
+    <Pressable onPress={toggle} accessibilityRole="checkbox" aria-checked={on} style={{ flexDirection: "row", gap: 12, alignItems: "flex-start", paddingVertical: 4 }}>
+      <View style={{ width: 24, height: 24, borderRadius: 8, borderWidth: 1.5, borderColor: on ? theme.accent : theme.inkFaint, backgroundColor: on ? theme.accent : "transparent", alignItems: "center", justifyContent: "center", marginTop: 1 }}>
+        {on ? <Ionicons name="checkmark" size={16} color={theme.accentInk} /> : null}
       </View>
-      <Text style={{ flex: 1, fontSize: 12.5, color: theme.inkMuted }}>
+      <Text style={{ flex: 1, fontSize: 13, lineHeight: 19, color: theme.inkMuted }}>
         I confirm the person has given consent for me to verify their {type}, and I&apos;ll use the result only for this purpose.
       </Text>
     </Pressable>
@@ -71,13 +69,13 @@ export function Consent({ type, on, toggle }: { type: string; on: boolean; toggl
 
 function ResultCard({ result }: { result: IdentityResult }) {
   return (
-    <Card style={{ gap: 14, borderColor: theme.accent }}>
+    <Card style={{ gap: 14, borderWidth: 1.5, borderColor: theme.accent }}>
       <View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
         {result.photo ? (
-          <Image source={{ uri: result.photo.startsWith("data:") ? result.photo : `data:image/jpeg;base64,${result.photo}` }} style={{ width: 70, height: 70, borderRadius: 10, backgroundColor: theme.surfaceRaised }} />
+          <Image source={{ uri: result.photo.startsWith("data:") ? result.photo : `data:image/jpeg;base64,${result.photo}` }} style={{ width: 76, height: 76, borderRadius: 20, backgroundColor: theme.surfaceRaised }} />
         ) : null}
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 11, color: theme.success, fontWeight: "700" }}>MATCH FOUND</Text>
+          <Text style={{ fontSize: 13, color: theme.success, fontWeight: "500" }}>Match found</Text>
           <Text style={{ fontSize: 17, fontWeight: "700", color: theme.ink }}>{result.fullName}</Text>
           {result.gender ? <Text style={{ fontSize: 13, color: theme.inkMuted }}>{result.gender}</Text> : null}
         </View>
@@ -87,7 +85,7 @@ function ResultCard({ result }: { result: IdentityResult }) {
       <Detail label="Phone" value={result.phone || "—"} />
       <Detail label={`${result.type.toUpperCase()} (masked)`} value={result.idNumber} />
       <Detail label="Reference" value={result.reference} />
-      <Text style={{ fontSize: 11.5, color: theme.inkFaint }}>This is personal data. Don&apos;t share it beyond what the person agreed to.</Text>
+      <Text style={{ fontSize: 12.5, lineHeight: 18, color: theme.inkFaint }}>This is personal data. Don&apos;t share it beyond what the person agreed to.</Text>
     </Card>
   );
 }

@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Stack, useLocalSearchParams } from "expo-router";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
 import { formatNaira } from "@/lib/format";
 import { theme } from "@/lib/theme";
-import { Button, Card, Field, Input } from "@/components/ui";
+import { Button, Card, Field, Input, ServiceHero, Chip, Text } from "@/components/ui";
 import { Consent } from "./lookup";
 
 const TIERS: { key: "standard" | "premium"; label: string; price: number }[] = [
@@ -55,6 +55,7 @@ export default function Slip() {
     <>
       <Stack.Screen options={{ title: `${type.toUpperCase()} slip` }} />
       <ScrollView contentContainerStyle={{ padding: 18, gap: 16 }} keyboardShouldPersistTaps="handled">
+        <ServiceHero id={type === "bvn" ? "bvn-slip" : "nin-slip"} price={price} />
         <Card style={{ gap: 16 }}>
           <Field label={`${type.toUpperCase()} number`}>
             <Input value={number} onChangeText={(v) => setNumber(v.replace(/\D/g, "").slice(0, 11))} placeholder="11-digit number" keyboardType="number-pad" maxLength={11} />
@@ -62,21 +63,18 @@ export default function Slip() {
           <Field label="Slip type">
             <View style={{ flexDirection: "row", gap: 10 }}>
               {TIERS.map((t) => (
-                <Pressable key={t.key} onPress={() => setTier(t.key)} style={{ flex: 1, height: 52, borderRadius: 12, borderWidth: 1, borderColor: tier === t.key ? theme.accent : theme.border, backgroundColor: tier === t.key ? theme.accentSoft : theme.surfaceRaised, alignItems: "center", justifyContent: "center" }}>
-                  <Text style={{ color: tier === t.key ? theme.accent : theme.ink, fontWeight: "600" }}>{t.label}</Text>
-                  <Text style={{ color: theme.inkFaint, fontSize: 11.5 }}>{formatNaira(t.price)}</Text>
-                </Pressable>
+                <Chip key={t.key} grow label={t.label} sub={formatNaira(t.price)} on={tier === t.key} onPress={() => setTier(t.key)} />
               ))}
             </View>
           </Field>
           <Consent type={type.toUpperCase()} on={consent} toggle={() => setConsent((c) => !c)} />
           {error ? <Text style={{ color: theme.danger, fontSize: 13 }}>{error}</Text> : null}
           <Button label={`Get ${tier} slip · ${formatNaira(price)}`} onPress={submit} loading={busy} />
-          <Text style={{ fontSize: 11.5, color: theme.inkFaint }}>Charged separately. If the slip can&apos;t be generated you are not charged.</Text>
+          <Text style={{ fontSize: 12.5, lineHeight: 18, color: theme.inkFaint }}>Charged separately. If the slip can&apos;t be generated you are not charged.</Text>
         </Card>
 
         {done ? (
-          <Card style={{ gap: 10, borderColor: theme.accent }}>
+          <Card style={{ gap: 10, borderWidth: 1.5, borderColor: theme.accent }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <Ionicons name="checkmark-circle" size={18} color={theme.success} />
               <Text style={{ color: theme.ink, fontSize: 14, fontWeight: "600" }}>Slip ready ({formatNaira(price)})</Text>

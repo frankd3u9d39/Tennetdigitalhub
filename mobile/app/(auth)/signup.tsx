@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { Link, Redirect, router } from "expo-router";
 import { useAuth } from "@/lib/auth";
 import { theme } from "@/lib/theme";
-import { Logo } from "@/components/Logo";
+import { fonts } from "@/components/Text";
+import { AuthHero } from "@/components/AuthHero";
 import { GoogleButton, OrDivider } from "@/components/GoogleButton";
-import { Button, Field, Input } from "@/components/ui";
+import { Button, Field, Input, Text } from "@/components/ui";
 
 export default function Signup() {
   const { session, signUp } = useAuth();
@@ -40,23 +41,19 @@ export default function Signup() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 24, gap: 22 }}>
-        <View style={{ gap: 10 }}>
-          <Logo size={40} wordSize={28} />
-          <Text style={{ fontSize: 22, fontWeight: "700", color: theme.ink, marginTop: 4 }}>Create account</Text>
-          <Text style={{ fontSize: 14, color: theme.inkMuted }}>Start verifying in minutes.</Text>
-        </View>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: theme.canvas }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 18, paddingVertical: 48, gap: 22, width: "100%", maxWidth: 480, alignSelf: "center" }}>
+        <AuthHero title="Create account" text="Start verifying in minutes." />
 
         <View style={{ gap: 16 }}>
           <Field label="Full name">
-            <Input value={name} onChangeText={setName} placeholder="Ibeh Promise" autoComplete="name" />
+            <Input style={{ backgroundColor: theme.surface }} value={name} onChangeText={setName} placeholder="Ibeh Promise" autoComplete="name" />
           </Field>
           <Field label="Email">
-            <Input value={email} onChangeText={setEmail} placeholder="you@example.com" autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
+            <Input style={{ backgroundColor: theme.surface }} value={email} onChangeText={setEmail} placeholder="you@example.com" autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
           </Field>
           <Field label="Password">
-            <Input value={password} onChangeText={setPassword} placeholder="At least 6 characters" secureTextEntry autoComplete="password-new" />
+            <Input style={{ backgroundColor: theme.surface }} value={password} onChangeText={setPassword} placeholder="At least 6 characters" secureTextEntry autoComplete="password-new" />
           </Field>
 
           {error ? <Text style={{ color: theme.danger, fontSize: 13 }}>{error}</Text> : null}
@@ -69,7 +66,7 @@ export default function Signup() {
 
         <View style={{ flexDirection: "row", justifyContent: "center", gap: 6 }}>
           <Text style={{ color: theme.inkMuted, fontSize: 13.5 }}>Already have an account?</Text>
-          <Link href="/(auth)/login" style={{ color: theme.accent, fontSize: 13.5, fontWeight: "600" }}>
+          <Link href="/(auth)/login" style={{ color: theme.accent, fontSize: 13.5, fontFamily: fonts.semibold }}>
             Sign in
           </Link>
         </View>

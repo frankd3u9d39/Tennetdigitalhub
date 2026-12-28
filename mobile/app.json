@@ -5,11 +5,11 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "tennet",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#0a0e1e",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#f3f3f5",
     "newArchEnabled": true,
     "splash": {
-      "backgroundColor": "#0a0e1e",
+      "backgroundColor": "#f3f3f5",
       "resizeMode": "contain"
     },
     "ios": {

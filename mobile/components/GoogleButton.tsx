@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/Text";
 import Svg, { Path } from "react-native-svg";
 import * as WebBrowser from "expo-web-browser";
 import { makeRedirectUri } from "expo-auth-session";
@@ -67,7 +68,7 @@ export function GoogleButton() {
 
   return (
     <View style={{ gap: 8 }}>
-      <Pressable onPress={signIn} disabled={busy} style={({ pressed }) => [styles.btn, (busy || pressed) && { opacity: 0.8 }]}>
+      <Pressable accessibilityRole="button" onPress={signIn} disabled={busy} style={({ pressed }) => [styles.btn, (busy || pressed) && { opacity: 0.8 }]}>
         {busy ? <ActivityIndicator color={theme.ink} /> : (
           <>
             <GoogleMark />
@@ -92,15 +93,15 @@ export function OrDivider() {
 
 const styles = StyleSheet.create({
   btn: {
-    height: 50,
-    borderRadius: 12,
+    height: 56,
+    borderRadius: 28,
     borderWidth: 1,
     borderColor: theme.border,
-    backgroundColor: theme.surfaceRaised,
+    backgroundColor: theme.surface,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
   },
-  text: { color: theme.ink, fontSize: 15, fontWeight: "600" },
+  text: { color: theme.ink, fontSize: 15, fontWeight: "500" },
 });

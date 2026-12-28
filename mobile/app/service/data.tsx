@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Stack } from "expo-router";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
 import { formatNaira } from "@/lib/format";
 import { theme } from "@/lib/theme";
-import { Button, Card, Field, Input } from "@/components/ui";
+import { Button, Card, Field, Input, ServiceHero, Chip, OptionRow, Text } from "@/components/ui";
 import { NetworkChips, useNetworks, type NetworkOption } from "@/components/bills";
 
 interface Plan { code: string; name: string; priceNaira: number }
@@ -63,6 +63,7 @@ export default function Data() {
     <>
       <Stack.Screen options={{ title: "Buy data" }} />
       <ScrollView contentContainerStyle={{ padding: 18, gap: 16 }} keyboardShouldPersistTaps="handled">
+        <ServiceHero id="data" />
         <Card style={{ gap: 16 }}>
           <Field label="Network">
             <NetworkChips options={options} loading={loading} selected={net?.network ?? ""} onSelect={(o) => { setNet(o); setVariant(""); }} />
@@ -75,9 +76,7 @@ export default function Data() {
                 {variants.map((v) => {
                   const on = variant === v.code;
                   return (
-                    <Pressable key={v.code} onPress={() => setVariant(v.code)} style={{ paddingVertical: 9, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1, borderColor: on ? theme.accent : theme.border, backgroundColor: on ? theme.accentSoft : theme.surfaceRaised }}>
-                      <Text style={{ color: on ? theme.accent : theme.ink, fontSize: 13.5, fontWeight: "600" }}>{v.label}</Text>
-                    </Pressable>
+                    <Chip key={v.code} label={v.label} on={on} onPress={() => setVariant(v.code)} />
                   );
                 })}
               </View>
@@ -95,10 +94,7 @@ export default function Data() {
                   {plans.map((p) => {
                     const on = plan?.code === p.code;
                     return (
-                      <Pressable key={p.code} onPress={() => setPlan(p)} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: 12, borderRadius: 12, borderWidth: 1, borderColor: on ? theme.accent : theme.border, backgroundColor: on ? theme.accentSoft : theme.surfaceRaised }}>
-                        <Text style={{ color: theme.ink, fontSize: 13.5, flex: 1 }}>{p.name}</Text>
-                        <Text style={{ color: theme.accent, fontSize: 13.5, fontWeight: "700" }}>{formatNaira(p.priceNaira)}</Text>
-                      </Pressable>
+                      <OptionRow key={p.code} label={p.name} price={p.priceNaira} on={on} onPress={() => setPlan(p)} />
                     );
                   })}
                 </View>
