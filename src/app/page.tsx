@@ -23,6 +23,7 @@ import { Footer } from "@/components/marketing/Footer";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { androidApp } from "@/lib/android-app";
+import { getPublicPrices } from "@/lib/public-prices";
 
 const serviceCategories = [
   {
@@ -114,44 +115,12 @@ const installSteps = [
   "Open Tennet and log in with the account you use here.",
 ];
 
-const pricingGroups = [
-  {
-    group: "Identity & Verification",
-    items: [
-      { name: "NIN Verification", price: "₦150", unit: "per lookup" },
-      { name: "BVN Verification", price: "₦170", unit: "per lookup" },
-      { name: "Standard / Premium PDF Slip", price: "₦170", unit: "per slip" },
-    ],
-  },
-  {
-    group: "Retrieval & Modification",
-    items: [
-      { name: "BVN Phone Search (Retrieval)", price: "₦300", unit: "per lookup" },
-      { name: "NIN Phone Search (Retrieval)", price: "₦350", unit: "per lookup" },
-      { name: "NIN Live Validation", price: "₦6,500", unit: "per record" },
-      { name: "NIN Name / Phone / Address Update", price: "₦17,500", unit: "per order" },
-    ],
-  },
-  {
-    group: "CAC Business Registrations",
-    items: [
-      { name: "CAC Business Name Registration", price: "₦18,000", unit: "per filing" },
-      { name: "CAC Company (1M Share LTD)", price: "₦45,000", unit: "per filing" },
-      { name: "CAC NGO / Incorporated Trustees", price: "₦85,000", unit: "per filing" },
-    ],
-  },
-  {
-    group: "Telecom, Bills & Exam PINs",
-    items: [
-      { name: "Airtime & SME Data", price: "From ₦50", unit: "all networks" },
-      { name: "Electricity & Cable TV Subscriptions", price: "Standard tariff", unit: "zero surcharge" },
-      { name: "WAEC Result Checker PIN", price: "₦3,900", unit: "per PIN" },
-      { name: "NECO / NABTEB Result Token", price: "₦1,500", unit: "per token" },
-    ],
-  },
-];
+// Rebuild the page every few minutes so the price list follows the admin Pricing page (saving there also refreshes it).
+export const revalidate = 300;
 
-export default function Home() {
+export default async function Home() {
+  const pricingGroups = await getPublicPrices();
+
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />

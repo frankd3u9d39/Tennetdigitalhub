@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { revalidatePath } from "next/cache";
 import { adminError, adminGuard, json } from "@/lib/admin-http";
 import { SETTINGS_KEYS, getSettings, saveSettings, type SettingsKey } from "@/lib/settings";
 
@@ -20,7 +21,9 @@ export async function PUT(req: NextRequest) {
   const body = (await req.json().catch(() => null)) as { key?: string; value?: unknown } | null;
   if (!body || !SETTINGS_KEYS.includes(body.key as SettingsKey)) return json({ error: "Unknown settings group." }, 400);
   try {
-    return json(await saveSettings(body.key as SettingsKey, body.value, g.admin.email));
+    const saved = await saveSettings(body.key as SettingsKey, body.value, g.admin.email);
+    if (body.key === "pricing") revalidatePath("/"); // the homepage shows these prices
+    return json(saved);
   } catch (err) {
     return adminError(err);
   }

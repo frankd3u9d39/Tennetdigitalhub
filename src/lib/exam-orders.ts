@@ -11,7 +11,7 @@ export class ExamError extends Error {
   }
 }
 
-const EXAM_PRICES: Record<number, { name: string; price: number; cost: number }> = {
+export const EXAM_PRICES: Record<number, { name: string; price: number; cost: number }> = {
   1: { name: "WAEC Result Checker PIN", price: 3900, cost: 3600 },
   2: { name: "NECO Result Token", price: 1500, cost: 1200 },
   3: { name: "NABTEB Scratch Card", price: 1500, cost: 1200 },

@@ -13,7 +13,7 @@ export class RetrievalError extends Error {
 
 export type RetrievalType = "bvn_phone" | "nin_phone" | "nin_tracking" | "nin_demography";
 
-const RETRIEVAL_CONFIG: Record<RetrievalType, { label: string; price: number; cost: number }> = {
+export const RETRIEVAL_CONFIG: Record<RetrievalType, { label: string; price: number; cost: number }> = {
   // `cost` = what CheckMyNINBVN charges us (per the provider dashboard); `price` = what the customer pays.
   bvn_phone: { label: "BVN phone search", price: 300, cost: 200 },
   nin_phone: { label: "NIN phone search", price: 350, cost: 250 },
