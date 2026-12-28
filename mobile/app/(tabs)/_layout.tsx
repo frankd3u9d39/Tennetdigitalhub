@@ -5,7 +5,7 @@ import { theme } from "@/lib/theme";
 import { TabBar } from "@/components/TabBar";
 
 export default function TabsLayout() {
-  const { session, loading } = useAuth();
+  const { session, loading, needsCode } = useAuth();
 
   if (loading) {
     return (
@@ -15,6 +15,7 @@ export default function TabsLayout() {
     );
   }
   if (!session) return <Redirect href="/(auth)/login" />;
+  if (needsCode) return <Redirect href="/(auth)/two-factor" />;
 
   return (
     <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: theme.canvas } }}>

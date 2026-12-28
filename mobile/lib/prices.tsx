@@ -47,8 +47,8 @@ const FRESH_MS = 15_000;
 const PricesContext = createContext<{ prices: Prices; refresh: (force?: boolean) => void }>({ prices: FALLBACK, refresh: () => {} });
 
 export function PricesProvider({ children }: { children: ReactNode }) {
-  const { session } = useAuth();
-  const userId = session?.user.id;
+  const { session, needsCode } = useAuth();
+  const userId = needsCode ? undefined : session?.user.id;
   const [prices, setPrices] = useState(FALLBACK);
   const checkedAt = useRef(0);
 

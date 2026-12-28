@@ -1,7 +1,8 @@
-import { router, Stack } from "expo-router";
+import { Redirect, router, Stack } from "expo-router";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { IconButton } from "@/components/ui";
+import { useAuth } from "@/lib/auth";
 import { theme } from "@/lib/theme";
 
 // Opened straight from a link there is nothing to go back to, so fall back to Home.
@@ -9,6 +10,12 @@ const goBack = () => (router.canGoBack() ? router.back() : router.replace("/(tab
 
 // Service flows open over the tabs. Each screen shows its own heading, so the bar only holds the back button.
 export default function ServiceLayout() {
+  const { session, loading, needsCode } = useAuth();
+
+  if (loading) return null;
+  if (!session) return <Redirect href="/(auth)/login" />;
+  if (needsCode) return <Redirect href="/(auth)/two-factor" />;
+
   return (
     <Stack
       screenOptions={{
