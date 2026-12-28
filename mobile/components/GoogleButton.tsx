@@ -5,6 +5,7 @@ import Svg, { Path } from "react-native-svg";
 import * as WebBrowser from "expo-web-browser";
 import { makeRedirectUri } from "expo-auth-session";
 import * as QueryParams from "expo-auth-session/build/QueryParams";
+import { finishGoogleSignIn, GOOGLE_RETURN_PATH } from "@/lib/google";
 import { supabase } from "@/lib/supabase";
 import { theme } from "@/lib/theme";
 
@@ -30,7 +31,7 @@ export function GoogleButton() {
     setBusy(true);
     setError("");
     try {
-      const redirectTo = makeRedirectUri();
+      const redirectTo = makeRedirectUri(Platform.OS === "web" ? {} : { path: GOOGLE_RETURN_PATH });
       const { data, error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo, skipBrowserRedirect: Platform.OS !== "web" },
@@ -45,13 +46,12 @@ export function GoogleButton() {
       const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
       if (result.type !== "success" || !result.url) {
         setBusy(false);
-        return; // user dismissed
+        return; // closed by the user, or Android handed the return to app/auth.tsx
       }
       const { params, errorCode } = QueryParams.getQueryParams(result.url);
       if (errorCode) throw new Error(errorCode);
       if (params.code) {
-        const { error: exErr } = await supabase.auth.exchangeCodeForSession(params.code);
-        if (exErr) throw exErr;
+        await finishGoogleSignIn(params.code);
       } else if (params.access_token) {
         const { error: sErr } = await supabase.auth.setSession({
           access_token: params.access_token,

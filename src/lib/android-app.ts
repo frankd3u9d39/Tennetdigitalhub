@@ -2,6 +2,6 @@
 // `eas build -p android -e preview` in mobile/) and update the version and size here.
 export const androidApp = {
   href: "/tennet.apk",
-  version: "1.0.3",
+  version: "1.0.4",
   size: "47 MB",
 };
